@@ -1,16 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Bot,
   Sparkles,
   Calendar,
   ExternalLink,
-  Workflow,
-  Cpu,
-  Brain,
-  ArrowRight,
-  CheckCircle2,
 } from "lucide-react";
 import { IAIJourney } from "@/types";
 
@@ -90,11 +86,12 @@ export default function AIJourneySection({ items }: AIJourneySectionProps) {
 
                 {item.imageUrl && (
                   <div className="relative h-40 rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={item.imageUrl}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      alt={`${item.title} — ${item.category}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                 )}

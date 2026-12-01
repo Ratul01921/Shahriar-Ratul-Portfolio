@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Sparkles,
@@ -113,11 +114,12 @@ export default function AboutSection({ settings }: AboutSectionProps) {
               <div className="relative rounded-2xl overflow-hidden bg-[#0c1322] border border-cyan-500/35 p-2.5 shadow-2xl">
                 <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center">
                   {profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={profileImage}
-                      alt="MD. Shahriar Ratul"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      alt="MD. Shahriar Ratul — Shopify & MERN Stack Developer"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 448px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0a1224] to-[#0f172a] p-8 text-center">

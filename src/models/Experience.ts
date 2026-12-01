@@ -51,6 +51,8 @@ const ExperienceSchema = new Schema<IExperience>(
   }
 );
 
+ExperienceSchema.index({ displayOrder: 1, createdAt: -1 });
+
 const Experience: Model<IExperience> =
   mongoose.models.Experience ||
   mongoose.model<IExperience>("Experience", ExperienceSchema);

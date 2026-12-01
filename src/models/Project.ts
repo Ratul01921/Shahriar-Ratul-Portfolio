@@ -79,6 +79,9 @@ const ProjectSchema = new Schema<IProject>(
   }
 );
 
+ProjectSchema.index({ isPublished: 1, displayOrder: 1, createdAt: -1 });
+ProjectSchema.index({ category: 1, isPublished: 1 });
+
 const Project: Model<IProject> =
   mongoose.models.Project || mongoose.model<IProject>("Project", ProjectSchema);
 

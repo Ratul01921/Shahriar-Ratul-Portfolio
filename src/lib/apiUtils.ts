@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export function isValidObjectId(id: string): boolean {
   return mongoose.Types.ObjectId.isValid(id);
@@ -18,7 +18,9 @@ export function stripImmutableFields<T extends Record<string, unknown>>(
 
 export function revalidatePortfolio(): void {
   try {
+    revalidateTag("portfolio-data", { expire: 0 });
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
   } catch {
     // No-op outside Next.js request context
   }

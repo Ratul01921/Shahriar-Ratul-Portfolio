@@ -47,6 +47,8 @@ const EducationSchema = new Schema<IEducation>(
   }
 );
 
+EducationSchema.index({ displayOrder: 1, createdAt: -1 });
+
 const Education: Model<IEducation> =
   mongoose.models.Education ||
   mongoose.model<IEducation>("Education", EducationSchema);

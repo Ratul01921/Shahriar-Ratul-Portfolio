@@ -42,6 +42,9 @@ const SkillSchema = new Schema<ISkill>(
   }
 );
 
+SkillSchema.index({ isEnabled: 1, displayOrder: 1, createdAt: 1 });
+SkillSchema.index({ category: 1, displayOrder: 1 });
+
 const Skill: Model<ISkill> =
   mongoose.models.Skill || mongoose.model<ISkill>("Skill", SkillSchema);
 

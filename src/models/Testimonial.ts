@@ -48,6 +48,8 @@ const TestimonialSchema = new Schema<ITestimonial>(
   }
 );
 
+TestimonialSchema.index({ isPublished: 1, displayOrder: 1, createdAt: -1 });
+
 const Testimonial: Model<ITestimonial> =
   mongoose.models.Testimonial ||
   mongoose.model<ITestimonial>("Testimonial", TestimonialSchema);

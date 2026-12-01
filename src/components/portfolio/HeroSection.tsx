@@ -127,39 +127,18 @@ export default function HeroSection({ settings }: HeroSectionProps) {
       id="home"
       className="relative min-h-[95vh] flex items-center justify-center pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 bg-grid-pattern overflow-hidden"
     >
-      {/* Background Ambient Lighting Orbs */}
-      <motion.div
-        animate={{
-          x: [0, 20, 0],
-          y: [0, -25, 0],
-          scale: [1, 1.05, 1],
-        }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        className="glow-aura w-[550px] h-[550px] bg-cyan-500/20 -top-32 -left-32"
-      />
-      <motion.div
-        animate={{
-          x: [0, -25, 0],
-          y: [0, 20, 0],
-          scale: [1, 1.08, 1],
-        }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        className="glow-aura w-[600px] h-[600px] bg-blue-600/20 top-1/4 -right-40"
-      />
-      <div className="glow-aura w-[450px] h-[450px] bg-indigo-600/15 -bottom-24 left-1/4" />
+      {/* Background Ambient Lighting Orbs (static for smooth GPU/LCP performance) */}
+      <div aria-hidden="true" className="glow-aura w-[550px] h-[550px] bg-cyan-500/20 -top-32 -left-32" />
+      <div aria-hidden="true" className="glow-aura w-[600px] h-[600px] bg-blue-600/20 top-1/4 -right-40" />
+      <div aria-hidden="true" className="glow-aura w-[450px] h-[450px] bg-indigo-600/15 -bottom-24 left-1/4" />
 
       <div className="relative z-10 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        {/* Left Column: Personal Brand Identity */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-7 space-y-7 text-center lg:text-left"
-        >
+        {/* Left Column: Personal Brand Identity (immediate visibility for optimal LCP) */}
+        <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
           {/* Welcome Badge & Availability Indicator */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold shadow-[0_0_15px_rgba(6,182,212,0.18)]">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-cyan-400" />
               <span>Welcome to my universe</span>
             </div>
 
@@ -275,7 +254,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
               </a>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Right Column: CoderVai-Inspired Interactive Code Editor */}
         <motion.div

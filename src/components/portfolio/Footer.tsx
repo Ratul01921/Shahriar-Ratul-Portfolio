@@ -36,9 +36,9 @@ export default function Footer({ settings }: FooterProps) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-800/80">
           {/* Identity & Short Description */}
           <div className="space-y-2 max-w-md">
-            <h3 className="text-lg font-bold text-white tracking-tight">
+            <p className="text-lg font-bold text-white tracking-tight">
               MD. Shahriar Ratul
-            </h3>
+            </p>
             <p className="text-sm text-slate-400 leading-relaxed font-normal">
               {shortBio}
             </p>

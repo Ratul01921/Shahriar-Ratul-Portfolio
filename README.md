@@ -1,299 +1,228 @@
-# MD. Shahriar Ratul — Personal Portfolio & Secure Admin Ecosystem
+# MD. Shahriar Ratul — Personal Portfolio & Admin CMS
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4-black?style=flat&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-blue?style=flat&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-Mongoose_9-47A248?style=flat&logo=mongodb)](https://www.mongodb.com/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-14-black?style=flat&logo=framer)](https://www.framer.com/motion/)
+**Live Website:** [https://shahriar-ratul-portfolio.vercel.app/](https://shahriar-ratul-portfolio.vercel.app/)
 
-A production-ready personal developer portfolio and content management system for **MD. Shahriar Ratul** — **Shopify & MERN Stack Developer** based in Dhaka, Bangladesh.
-
-This project delivers a fast, responsive, and animated public portfolio alongside a secure, single-admin dashboard that provides real-time content management backed by MongoDB Atlas and Cloudinary media storage.
+A full-stack developer portfolio and content management system for **MD. Shahriar Ratul** (**Shopify & MERN Stack Developer** based in Dhaka, Bangladesh). Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **MongoDB Atlas (Mongoose 9)**, **Cloudinary**, and **Framer Motion**.
 
 ---
 
-## 📌 Table of Contents
+## Table of Contents
 
-- [About the Portfolio](#-about-the-portfolio)
-- [Technology Stack](#-technology-stack)
-- [Key Features](#-key-features)
-- [Project Structure](#-project-structure)
-- [Installation & Setup (Windows / Cross-Platform)](#-installation--setup)
-- [Environment Variables](#-environment-variables)
-- [Admin Dashboard Architecture](#-admin-dashboard-architecture)
-- [Deployment Guide](#-deployment-guide)
-- [Author & Professional Identity](#-author--professional-identity)
-
----
-
-## 📖 About the Portfolio
-
-The portfolio is structured to showcase professional versatility across two primary domains:
-
-1. **High-Converting Shopify Storefronts**: Custom Shopify Liquid theme development, Online Store 2.0 architectures, configurable sections, dynamic metaobjects, cart optimization, and catalog data migrations.
-2. **Modern MERN & Next.js Full-Stack Web Applications**: End-to-end full-stack applications built using React.js, Next.js, Node.js, Express.js, and MongoDB Atlas with clean RESTful APIs and type-safe schemas.
-3. **Continuous AI Integration**: Practical milestones in AI agent workflows, prompt orchestration, and modern automated developer tooling.
-
-### Core Public Sections
-
-- **Header / Navigation**: Centered glassmorphic floating pill with fluid scroll tracking and mobile drawer.
-- **Hero Section**: Fluid typography with dynamic typewriter role cycling, verified CV download button, and interactive code editor mockup (`ratul.profile.ts`).
-- **Professional Narrative (About)**: Verified 4-card metric strip (`2+ Years Experience`, `250+ Websites Built`, `1,000+ Live Store Sales`, `AI & Agents`), concise brand story, and capability checklist.
-- **Technical Capabilities (Skills)**: Balanced visual presentation of both MERN Stack and Shopify engineering, 8 core pillar cards with authentic brand icons, and categorized capability tabs.
-- **Case Studies & Portfolio (Projects)**: 3-column desktop grid with full-page screenshot hover scrolling (nasir369 style), category filters, live links, and detailed case modal.
-- **Core Deliverables (Services)**: Commercial service cards with value proposition metrics and direct contact triggers.
-- **AI Journey**: Milestone timeline of practical AI agent integrations and automated development workflows.
-- **Trajectory & Milestones (Experience & Education)**: Dual-timeline showcasing agency experience at Softvence Agency (Betopia Group) and computer science studies at Northern University Bangladesh.
-- **Client & Colleague Endorsements**: Verified testimonials and partner reviews.
-- **Direct Channel (Contact)**: Interactive contact form writing to MongoDB with toast notifications, SLA indicators, and social links.
-- **Footer**: Minimalist, uncluttered footer with navigation shortcuts, copyright, and social links.
+- [Project Overview](#project-overview)
+- [Main Features](#main-features)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Local Installation & Setup](#local-installation--setup)
+- [Environment Variables](#environment-variables)
+- [MongoDB Atlas Configuration](#mongodb-atlas-configuration)
+- [Cloudinary Configuration](#cloudinary-configuration)
+- [Development & Production Commands](#development--production-commands)
+- [Vercel Deployment](#vercel-deployment)
+- [Admin Dashboard Overview](#admin-dashboard-overview)
+- [SEO, Structured Data & Indexing](#seo-structured-data--indexing)
+- [Security Notes](#security-notes)
+- [License](#license)
 
 ---
 
-## 🛠️ Technology Stack
+## Project Overview
 
-### Frontend & Application Architecture
-- **Framework**: [Next.js 16.4.6](https://nextjs.org/) (App Router, Turbopack, Webpack mode)
-- **Library**: [React 19.3.0](https://react.dev/)
-- **Language**: [TypeScript 5](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) & PostCSS
-- **Animations**: [Framer Motion 14.14](https://www.framer.com/motion/) & [Lenis](https://lenis.darkroom.engineering/) (Smooth Scroll)
-- **Icons**: [Lucide React](https://lucide.dev/) & Custom SVG Brand Icons
-- **Notifications**: [Sonner](https://sonner.emilkowal.ski/)
+This application serves both as the public developer portfolio for **MD. Shahriar Ratul** and as a single-admin CMS backed by MongoDB Atlas:
 
-### Backend, Database & Storage
-- **Database**: [MongoDB Atlas](https://www.mongodb.com/atlas) with [Mongoose 9.12](https://mongoosejs.com/)
-- **Authentication**: `bcryptjs` (password hashing with 12 salt rounds) & `jose` (stateless edge JWT validation)
-- **Session Management**: Secure HTTP-only cookies
-- **Media & File Storage**: [Cloudinary](https://cloudinary.com/) (server-side signed asset uploads)
-- **Validation**: [Zod](https://zod.dev/)
+- **Public Portfolio (`/`)**: Displays hero introduction, interactive TypeScript profile card, narrative biography, balanced MERN & Shopify capability matrix, project showcases with full-page screenshot hover scrolling, commercial services, AI journey milestones, work experience & academic timeline, client testimonials, and a validated contact form.
+- **Admin Dashboard (`/admin`)**: Protected single-admin console for real-time CRUD management across all portfolio modules, global website/SEO settings, section visibility toggles, Cloudinary media uploads, and contact inquiry management.
 
 ---
 
-## ✨ Key Features
+## Main Features
 
-- **Balanced Dual Identity**: Equal visual prominence given to both MERN Stack development and Shopify theme engineering.
-- **Full-Page Screenshot Hover Scroll**: When hovering over project cards, full-page store screenshots smoothly scroll from top to bottom (nasir369 style) and return gracefully on mouse-leave.
-- **Zero Fake Metrics**: Progress bars and arbitrary percentages ("95%", "80%") are strictly omitted in favor of production-tested capability badges.
-- **Non-Intrusive Custom Cursor**: Smooth spring-animated trailing cursor follower on desktops, automatically disabled on touch devices for maximum mobile performance.
-- **Secure Admin Panel (`/admin`)**: Single-admin console protected by HTTP-only JWT cookies and Next.js middleware, allowing real-time CRUD management for projects, skills, services, AI journey items, experience, education, testimonials, and incoming client messages.
-- **Working Contact System**: Directly connected to MongoDB Atlas with server-side validation, rate limits, and real-time toast alerts.
-- **Verified CV Download**: Direct access to the authentic resume via `/MD_Shahriar_Ratul_CV.pdf`.
+- **Database-Driven Content with Safe Caching**: Portfolio sections are served from MongoDB Atlas (`ratul_portfolio`) using Next.js Data Cache (`unstable_cache`) and React `cache()`, with instant cache invalidation (`revalidateTag` + `revalidatePath`) whenever an admin update is saved.
+- **Non-Destructive Idempotent Defaults**: Safe `$setOnInsert` migration ([migrateDefaults.ts](src/lib/migrateDefaults.ts) and [scripts/seed.mjs](scripts/seed.mjs)) ensures initial portfolio items persist in MongoDB without overwriting or duplicating user-edited records.
+- **Optimized Performance & Assets**: Self-hosted Google Fonts (`Plus Jakarta Sans` & `JetBrains Mono`) via `next/font`, AVIF/WebP image optimization via `next/image`, dynamic code-splitting for below-the-fold sections, MongoDB compound indexes, and `prefers-reduced-motion` support.
+- **Technical SEO Ready**: Dynamic `generateMetadata()`, canonical URLs, Open Graph & Twitter/X cards, Schema.org JSON-LD (`Person`, `WebSite`, `ProfilePage`), `sitemap.xml`, and `robots.txt` blocking private `/admin`, `/login`, and `/api` paths.
+- **Single-Admin Security**: HTTP-only `HS256` JWT session cookies (`jose`), `bcryptjs` password hashing, Next.js Edge/Proxy route protection ([src/proxy.ts](src/proxy.ts)), and Zod request validation across API endpoints.
 
 ---
 
-## 📁 Project Structure
+## Technology Stack
 
-```
-portfolio/
-├── public/                         # Static assets (CV PDF, images, favicon)
-│   └── MD_Shahriar_Ratul_CV.pdf    # Verified 110 KB CV
+- **Framework**: Next.js `16.4.6` (App Router)
+- **UI & Language**: React `19.3.0`, TypeScript `5`, Tailwind CSS `v4`
+- **Animations & Scroll**: Framer Motion `14.14`, Lenis `1.3`
+- **Database**: MongoDB Atlas with Mongoose `9.12`
+- **Authentication**: `jose` (JWT), `bcryptjs`
+- **Media Storage**: Cloudinary `2.11`
+- **Validation & UI Feedback**: Zod `4.6`, Lucide React, Recharts, Sonner
+
+---
+
+## Project Structure
+
+```text
+├── public/
+│   └── MD_Shahriar_Ratul_CV.pdf        # Resume PDF served from /MD_Shahriar_Ratul_CV.pdf
 ├── scripts/
-│   └── seed.mjs                    # Idempotent database initialization script
+│   └── seed.mjs                        # Non-destructive, idempotent DB initialization script
 ├── src/
 │   ├── app/
-│   │   ├── (auth)/
-│   │   │   └── login/page.tsx      # Secure Admin Login page
-│   │   ├── (dashboard)/admin/      # Admin Console Modules
-│   │   │   ├── layout.tsx          # Admin layout with responsive sidebar
-│   │   │   ├── page.tsx            # Overview analytics & metrics
-│   │   │   ├── projects/           # Projects CRUD
-│   │   │   ├── skills/             # Skills CRUD
-│   │   │   ├── services/           # Services CRUD
-│   │   │   ├── ai-journey/         # AI Journey CRUD
-│   │   │   ├── experience/         # Experience CRUD
-│   │   │   ├── education/          # Education CRUD
-│   │   │   ├── testimonials/       # Testimonials CRUD
-│   │   │   ├── messages/           # Client Messages reader
-│   │   │   ├── about/              # About narrative manager
-│   │   │   └── settings/           # Website Settings & SEO toggles
-│   │   ├── api/                    # Server-side REST API Routes
-│   │   │   ├── auth/               # Login, Logout, Session verification
-│   │   │   ├── projects/           # Projects API
-│   │   │   ├── skills/             # Skills API
-│   │   │   ├── messages/           # Contact form ingestion API
-│   │   │   ├── upload/             # Cloudinary upload endpoint
-│   │   │   └── settings/           # Website settings API
-│   │   ├── globals.css             # Design tokens & fluid typography utilities
-│   │   ├── layout.tsx              # Root HTML wrapper with Sonner Toaster
-│   │   └── page.tsx                # Public Portfolio Home (Server Component)
+│   │   ├── (auth)/login/               # Admin login page & noindex layout
+│   │   ├── (dashboard)/admin/          # Protected admin pages (projects, skills, services, etc.)
+│   │   ├── api/                        # Authenticated & public Route Handlers
+│   │   ├── globals.css                 # Tailwind v4 theme tokens & utilities
+│   │   ├── layout.tsx                  # Root layout, next/font, and dynamic generateMetadata()
+│   │   ├── page.tsx                    # Public portfolio page + JSON-LD structured data
+│   │   ├── robots.ts                   # Dynamic robots.txt generator
+│   │   └── sitemap.ts                  # Dynamic sitemap.xml generator
 │   ├── components/
-│   │   ├── admin/                  # Admin dashboard components
-│   │   ├── portfolio/              # Public portfolio section components
-│   │   │   ├── Navbar.tsx          # Symmetrical floating pill nav
-│   │   │   ├── HeroSection.tsx     # Hero with typewriter and code mockup
-│   │   │   ├── AboutSection.tsx    # Professional narrative & 4 stat cards
-│   │   │   ├── SkillsSection.tsx   # Balanced MERN & Shopify matrix
-│   │   │   ├── ProjectsSection.tsx # 3-column grid & screenshot scroll
-│   │   │   ├── ServicesSection.tsx # Commercial deliverables
-│   │   │   ├── AIJourneySection.tsx# AI milestones
-│   │   │   ├── ExperienceEducationSection.tsx
-│   │   │   ├── TestimonialsSection.tsx
-│   │   │   ├── ContactSection.tsx  # Validated inquiry form
-│   │   │   ├── Footer.tsx          # Minimal clean footer
-│   │   │   └── CustomCursor.tsx    # Spring-based desktop cursor follower
-│   │   └── shared/
-│   │       └── Icons.tsx           # Scalable SVG brand icons
+│   │   ├── admin/                      # Admin UI shell, sidebar, header, modal, image uploader
+│   │   ├── portfolio/                  # Public sections (Hero, About, Skills, Projects, etc.)
+│   │   └── shared/                     # Brand SVG icons
 │   ├── lib/
-│   │   ├── mongodb.ts              # Cached Mongoose connection helper
-│   │   ├── auth.ts                 # JWT signing and verification
-│   │   └── utils.ts                # Tailwind class merging (cn)
-│   ├── models/                     # Mongoose Schema Definitions
-│   │   ├── Admin.ts
-│   │   ├── WebsiteSettings.ts
-│   │   ├── Project.ts
-│   │   ├── Skill.ts
-│   │   ├── Experience.ts
-│   │   ├── Education.ts
-│   │   ├── Service.ts
-│   │   ├── AIJourney.ts
-│   │   ├── Testimonial.ts
-│   │   └── ContactMessage.ts
-│   ├── proxy.ts                    # Edge session protection middleware
-│   └── types/                      # Central TypeScript interfaces
-├── .env.example                    # Environment template with placeholders
-├── package.json
-├── tsconfig.json
-└── README.md
+│   │   ├── apiUtils.ts                 # ObjectId validation, field stripping, cache revalidation
+│   │   ├── auth.ts                     # Password hashing & HTTP-only JWT cookie helpers
+│   │   ├── defaultData.ts              # Canonical legitimate default portfolio records
+│   │   ├── migrateDefaults.ts          # Atomic idempotent migration helper
+│   │   ├── mongodb.ts                  # Cached Mongoose connection helper
+│   │   ├── portfolioData.ts            # Memoized & tagged Next.js data loader
+│   │   ├── siteConfig.ts               # Canonical production site URL resolver
+│   │   └── utils.ts                    # Shared className & date formatting helpers
+│   ├── models/                         # Mongoose schemas & query indexes
+│   ├── proxy.ts                        # Next.js 16 request proxy guarding /admin & /login
+│   └── types/                          # Shared TypeScript interfaces
+├── .env.example                        # Environment variable template (placeholders only)
+├── next.config.ts                      # Image formats, remotePatterns, compression config
+└── package.json
 ```
 
 ---
 
-## 💻 Installation & Setup
+## Prerequisites
 
-Follow these steps to run the portfolio locally on Windows, macOS, or Linux.
+- **Node.js** `20+` (verified with `v22.17.0`)
+- **npm** `10+`
+- A **MongoDB Atlas** cluster (or local MongoDB instance)
+- Optional: A **Cloudinary** account for server-side image uploads
 
-### 1. Clone the Repository
+---
+
+## Local Installation & Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Ratul01921/Shahriar-Ratul-Portfolio.git
+   cd Shahriar-Ratul-Portfolio
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+   *(On Windows PowerShell, if script execution policy blocks `npm.ps1`, use `npm.cmd install`.)*
+
+3. **Create `.env.local` from `.env.example`:**
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+   Fill in your MongoDB Atlas URI, a strong 32+ character `JWT_SECRET`, admin credentials, and optional Cloudinary credentials.
+
+4. **Initialize the database (non-destructive & idempotent):**
+   ```bash
+   npm run seed
+   ```
+   This safely creates the initial admin account (if absent) and inserts any missing default portfolio content without deleting or overwriting existing records.
+
+5. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000` for the public portfolio and `http://localhost:3000/login` for the Admin Dashboard.
+
+---
+
+## Environment Variables
+
+Configure these variables in `.env.local` locally and in **Vercel Project Settings -> Environment Variables** for production. Never commit `.env.local` or real secrets to Git.
+
+| Variable | Required | Description | Example / Placeholder |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | **Yes** | MongoDB Atlas connection string targeting `ratul_portfolio` | `mongodb+srv://<username>:<password>@<cluster-url>/ratul_portfolio?retryWrites=true&w=majority` |
+| `JWT_SECRET` | **Yes** | 32+ character random secret for `HS256` session signing | `<your_32_character_minimum_random_jwt_secret>` |
+| `SESSION_COOKIE_NAME` | Recommended | Cookie name for admin sessions | `ratul_admin_session` |
+| `ADMIN_EMAIL` | **Yes** (initial setup) | Single-admin login email | `<your_admin_email>` |
+| `ADMIN_PASSWORD` | **Yes** (initial setup) | Single-admin password | `<your_strong_admin_password>` |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical base URL (`https://shahriar-ratul-portfolio.vercel.app` in prod) | `http://localhost:3000` |
+| `CLOUDINARY_CLOUD_NAME` | Optional | Cloudinary cloud name for `/api/upload` | `<your_cloudinary_cloud_name>` |
+| `CLOUDINARY_API_KEY` | Optional | Cloudinary API key | `<your_cloudinary_api_key>` |
+| `CLOUDINARY_API_SECRET` | Optional | Cloudinary API secret | `<your_cloudinary_api_secret>` |
+
+---
+
+## MongoDB Atlas Configuration
+
+1. Create a database user in **MongoDB Atlas -> Database Access** with read/write permissions on `ratul_portfolio`.
+2. Under **Network Access**, whitelist your development IP locally and allow `0.0.0.0/0` for Vercel serverless deployments.
+3. Ensure `/ratul_portfolio` is specified before `?retryWrites=true` in `MONGODB_URI` so Mongoose does not write to the default `test` database.
+
+---
+
+## Cloudinary Configuration
+
+- Image uploads and deletions in the Admin Dashboard route through `/api/upload` using server-side credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`).
+- Upload size is capped at **4 MB** per image to remain compatible with Vercel Serverless Function payload limits (`4.5 MB`).
+- If Cloudinary variables are omitted, `/api/upload` returns a configuration notice and direct image URLs can still be pasted into Admin forms.
+
+---
+
+## Development & Production Commands
+
 ```bash
-git clone https://github.com/Ratul01921/portfolio.git
-cd portfolio
-```
-
-### 2. Install Dependencies
-```bash
-npm install
-```
-
-### 3. Configure Environment Variables
-Create your local environment file:
-
-**Windows (PowerShell):**
-```powershell
-Copy-Item .env.example .env.local
-```
-
-**macOS / Linux:**
-```bash
-cp .env.example .env.local
-```
-
-Open `.env.local` in your editor and provide your values (see [Environment Variables](#-environment-variables)).
-
-### 4. Seed the Database
-Initialize the database with the single admin account, projects, skills, services, and career data:
-```bash
-npm run seed
-```
-
-### 5. Start the Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) to view the public portfolio.  
-Access the Admin Login at [http://localhost:3000/login](http://localhost:3000/login).
-
-### 6. Build for Production
-To verify production readiness:
-```bash
-npm run build
-npm start
+npm run dev     # Start local Next.js dev server
+npm run build   # Build optimized production bundle
+npm run start   # Serve production build locally
+npm run lint    # Run ESLint across the repository
+npm run seed    # Run non-destructive idempotent database initialization
 ```
 
 ---
 
-## 🔐 Environment Variables
+## Vercel Deployment
 
-Create `.env.local` using the template below. **Never commit real credentials to Git.**
-
-```env
-# ==========================================
-# MongoDB Database
-# ==========================================
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/portfolio?retryWrites=true&w=majority
-
-# ==========================================
-# Authentication & Security
-# ==========================================
-JWT_SECRET=your_32_character_minimum_random_secret_string
-SESSION_COOKIE_NAME=ratul_admin_session
-
-# ==========================================
-# Single Admin Credentials (for seed script)
-# ==========================================
-ADMIN_EMAIL=shahriarratul84@gmail.com
-ADMIN_PASSWORD=YourStrongMasterPasswordHere
-
-# ==========================================
-# Site Configuration
-# ==========================================
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-
-# ==========================================
-# Cloudinary Media Storage (Optional)
-# ==========================================
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-```
+1. Push the repository to GitHub (verify `.env.local` is ignored by `.gitignore`).
+2. Import the repository into **Vercel** (`Next.js` framework preset).
+3. Add all required environment variables from [Environment Variables](#environment-variables) in Vercel, setting `NEXT_PUBLIC_SITE_URL=https://shahriar-ratul-portfolio.vercel.app` (or your custom domain).
+4. Ensure MongoDB Atlas **Network Access** permits Vercel connections (`0.0.0.0/0`).
+5. Deploy using `npm run build`.
 
 ---
 
-## 🛡️ Admin Dashboard Architecture
+## Admin Dashboard Overview
 
-The single-admin console is located at `/admin`:
-
-- **Authentication Guard**: Protected by `src/proxy.ts` (Next.js Edge middleware). Requests lacking a signed, valid `jose` JWT cookie are redirected to `/login`.
-- **Database Synchronization**: Updates made in the admin panel immediately reflect on the public website via dynamic revalidation and database queries.
-- **Image Upload Integration**: Image uploads are handled server-side through `/api/upload` with Cloudinary, ensuring the API Secret is never exposed to client browsers.
-- **Safe Isolation**: Public visitors have zero access to administrative links, and all admin endpoints enforce strict authentication checks.
+- **Login**: `/login` (public registration is disabled; single-admin only).
+- **Protected Console**: `/admin` and `/admin/*` sub-routes (`projects`, `skills`, `services`, `ai-journey`, `experience`, `education`, `testimonials`, `messages`, `about`, `settings`).
+- All write endpoints verify the signed HTTP-only JWT cookie via `getSession()` before mutating MongoDB and immediately revalidate public portfolio caches.
 
 ---
 
-## 🚀 Deployment Guide
+## SEO, Structured Data & Indexing
 
-### Deploying on Vercel
-
-1. **Push to GitHub**: Ensure your code is pushed to your GitHub repository.
-2. **Import Project into Vercel**: Connect your GitHub repository to [Vercel](https://vercel.com/).
-3. **Configure Environment Variables**:
-   - Add `MONGODB_URI`, `JWT_SECRET`, `SESSION_COOKIE_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
-   - Add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` if using image uploads.
-   - Set `NEXT_PUBLIC_SITE_URL` to your production domain (e.g. `https://your-portfolio.vercel.app`).
-4. **Build & Output Settings**:
-   - Framework Preset: `Next.js`
-   - Build Command: `npm run build`
-   - Install Command: `npm install`
-5. **Deploy**: Click **Deploy**. Vercel will build and launch your application with global edge caching.
-
-### MongoDB Atlas Whitelist
-Ensure your MongoDB Atlas cluster has network access configured to allow connections from Vercel (`0.0.0.0/0` with secure user authentication).
+- **Metadata**: Dynamic `generateMetadata()` in [src/app/layout.tsx](src/app/layout.tsx) sets `metadataBase`, canonical `/`, Open Graph tags, Twitter/X cards, and `robots` directives.
+- **Structured Data**: JSON-LD `@graph` in [src/app/page.tsx](src/app/page.tsx) embeds `Person`, `WebSite`, and `ProfilePage` schemas for **MD. Shahriar Ratul**.
+- **Crawler Files**:
+  - `/sitemap.xml` generated by [src/app/sitemap.ts](src/app/sitemap.ts).
+  - `/robots.txt` generated by [src/app/robots.ts](src/app/robots.ts), allowing `/` and disallowing `/admin`, `/login`, and `/api`.
+- Private `/login` and `/admin/*` layouts explicitly set `robots: { index: false, follow: false }`.
 
 ---
 
-## 👨‍💻 Author & Professional Identity
+## Security Notes
 
-**MD. Shahriar Ratul**  
-*Shopify & MERN Stack Developer*  
-📍 Dhaka, Bangladesh  
-
-- **Email**: [shahriarratul84@gmail.com](mailto:shahriarratul84@gmail.com)  
-- **GitHub**: [github.com/Ratul01921](https://github.com/Ratul01921)  
-- **LinkedIn**: [linkedin.com/in/shahriarratul](https://bd.linkedin.com/in/shahriarratul)  
-- **Verified CV**: Available directly on the site via `/MD_Shahriar_Ratul_CV.pdf`
+- Never commit `.env.local` or expose secrets in logs, client components, or documentation.
+- In production (`NODE_ENV === "production"`), hardcoded login fallback credentials are disabled—authentication requires either a valid hashed record in MongoDB's `admins` collection or explicit `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables.
+- Contact form submissions (`POST /api/messages`) validate inputs with Zod and enforce per-IP rate limiting; inbox reads and modifications require an authenticated admin session.
 
 ---
 
-## 📄 License
+## License
 
-This project is open-source and available under the [MIT License](LICENSE).
+Private personal portfolio repository (`"private": true` in [package.json](package.json)). All rights reserved by MD. Shahriar Ratul.

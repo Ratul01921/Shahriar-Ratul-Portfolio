@@ -55,19 +55,24 @@ export default function Modal({
 
       {/* Dialog Body */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-modal-title"
         className={`relative z-10 w-full ${maxWidthClasses} max-h-[90vh] bg-[#0c1222] border border-cyan-500/25 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200`}
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#0a0f1d]/80">
           <div>
-            <h3 className="text-lg font-semibold text-white">{title}</h3>
+            <h3 id="admin-modal-title" className="text-lg font-semibold text-white">{title}</h3>
             {description && (
               <p className="text-xs text-slate-400 mt-0.5">{description}</p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            aria-label="Close dialog"
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

@@ -21,9 +21,9 @@ export const DEFAULT_SECTION_VISIBILITY: IWebsiteSettings["sectionVisibility"] =
 };
 
 export const DEFAULT_WEBSITE_SETTINGS: Omit<IWebsiteSettings, "_id" | "updatedAt"> = {
-  siteTitle: "MD. Shahriar Ratul — Shopify & MERN Stack Developer",
+  siteTitle: "Shahriar Ratul | Shopify & MERN Stack Developer",
   siteDescription:
-    "Personal portfolio of MD. Shahriar Ratul, specializing in modern Shopify storefronts, full-stack MERN applications, and intelligent AI workflows.",
+    "Explore the portfolio of MD. Shahriar Ratul, a Shopify and MERN Stack Developer specializing in Shopify theme development, React, Next.js, and modern web applications.",
   headline: "Building for the web. Evolving with AI.",
   subheadline:
     "I build high-performing Shopify storefronts and modern full-stack web applications, while continuously exploring AI-powered applications and intelligent automation.",
@@ -41,18 +41,18 @@ export const DEFAULT_WEBSITE_SETTINGS: Omit<IWebsiteSettings, "_id" | "updatedAt
   resumeUrl: "/MD_Shahriar_Ratul_CV.pdf",
   isAvailableForHire: true,
   availabilityStatusText: "Available for new projects & opportunities",
-  seoTitle: "MD. Shahriar Ratul | Shopify & MERN Stack Developer",
+  seoTitle: "Shahriar Ratul | Shopify & MERN Stack Developer",
   seoDescription:
-    "Official portfolio of MD. Shahriar Ratul: Shopify Storefronts, MERN Stack Applications, and AI integrations.",
+    "Explore the portfolio of MD. Shahriar Ratul, a Shopify and MERN Stack Developer specializing in Shopify theme development, React, Next.js, and modern web applications.",
   keywords: [
-    "Shopify Developer",
+    "Shahriar Ratul",
+    "MD. Shahriar Ratul",
+    "Shahriar Ratul Developer",
+    "Shahriar Ratul Shopify Developer",
+    "Shopify Developer Bangladesh",
     "MERN Stack Developer",
-    "React",
-    "Next.js",
-    "Liquid",
-    "Frontend Developer",
-    "Full-Stack Developer",
-    "AI-Adaptive Developer",
+    "Next.js Developer",
+    "Frontend Developer Bangladesh",
   ],
   sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
 };

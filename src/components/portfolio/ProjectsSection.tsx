@@ -1,23 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FolderGit2,
   ExternalLink,
   Star,
-  Sparkles,
-  Layers,
   ArrowRight,
   Code2,
   X,
-  CheckCircle2,
-  Terminal,
   Globe,
   Maximize2,
-  ShoppingBag,
 } from "lucide-react";
-import { GithubIcon, ShopifyIcon, ReactIcon, NextJsIcon } from "@/components/shared/Icons";
+import { GithubIcon, ShopifyIcon, NextJsIcon } from "@/components/shared/Icons";
 import { IProject, ProjectCategory } from "@/types";
 
 interface ProjectsSectionProps {
@@ -136,10 +132,12 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                   {/* Full-Page Scrolling Screenshot Viewport (nasir369 style) */}
                   <div className="relative h-60 sm:h-64 bg-slate-950 overflow-hidden group/mockup cursor-pointer">
                     {project.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={project.coverImage}
-                        alt={project.title}
+                        alt={`${project.title} — ${project.category} preview`}
+                        width={800}
+                        height={1200}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="w-full h-auto min-h-full object-cover object-top transition-transform duration-[6500ms] ease-in-out group-hover/mockup:-translate-y-[calc(100%-15rem)]"
                       />
                     ) : (
@@ -153,7 +151,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                             <Code2 className="w-7 h-7 text-cyan-400" />
                           )}
                         </div>
-                        <h4 className="text-base font-bold text-slate-100">{project.title}</h4>
+                        <p className="text-base font-bold text-slate-100">{project.title}</p>
                         <p className="text-xs text-cyan-400/90 font-mono mt-1 font-medium">{project.category}</p>
                       </div>
                     )}
@@ -261,6 +259,9 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
               className="fixed inset-0 bg-black/85 backdrop-blur-md"
             />
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-modal-title"
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -273,7 +274,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                   <span className="px-3.5 py-1 rounded-full text-xs font-semibold bg-cyan-950 text-cyan-300 border border-cyan-800/70 font-mono">
                     {modalProject.category}
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
+                  <h3 id="project-modal-title" className="text-2xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
                     {modalProject.title}
                   </h3>
                 </div>
@@ -289,10 +290,12 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
               {/* Preview Image if Available */}
               {modalProject.coverImage && (
                 <div className="relative rounded-2xl overflow-hidden border border-slate-800 max-h-72 bg-slate-950">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={modalProject.coverImage}
-                    alt={modalProject.title}
+                    alt={`${modalProject.title} screenshot`}
+                    width={1200}
+                    height={900}
+                    sizes="(max-width: 768px) 100vw, 768px"
                     className="w-full h-auto object-cover object-top"
                   />
                 </div>

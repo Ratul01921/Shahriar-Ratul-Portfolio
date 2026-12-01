@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { Star, Quote, UserCheck } from "lucide-react";
+import { Star, UserCheck } from "lucide-react";
 import { ITestimonial } from "@/types";
 
 interface TestimonialsSectionProps {
@@ -60,10 +61,11 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
 
               <div className="pt-5 border-t border-slate-800/80 flex items-center gap-3.5">
                 {t.clientPhoto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={t.clientPhoto}
-                    alt={t.clientName}
+                    alt={`${t.clientName}${t.company ? `, ${t.company}` : ""}`}
+                    width={44}
+                    height={44}
                     className="w-11 h-11 rounded-full object-cover border-2 border-cyan-500/40 shadow-md"
                   />
                 ) : (

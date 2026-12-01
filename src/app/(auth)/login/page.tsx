@@ -34,8 +34,10 @@ export default function LoginPage() {
       // Successful login -> redirect to Admin Dashboard
       router.push("/admin");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Failed to log in. Please check your credentials.");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to log in. Please check your credentials.";
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -72,16 +74,22 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
+              <label
+                htmlFor="login-email"
+                className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2"
+              >
                 Administrator Email
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="shahriarratul84@gmail.com"
+                  placeholder="admin@example.com"
                   required
                   className="w-full pl-10 pr-4 py-3 bg-[#0a0f1d] border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
                 />
@@ -89,13 +97,19 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2"
+              >
                 Master Password
               </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
@@ -105,7 +119,8 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-400 transition"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-400 transition cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />

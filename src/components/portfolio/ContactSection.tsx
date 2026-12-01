@@ -114,7 +114,7 @@ export default function ContactSection({ settings }: ContactSectionProps) {
 
               {/* Status Badge */}
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-3">
-                <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0" />
+                <span className="w-3 h-3 rounded-full bg-emerald-400 shrink-0" />
                 <span className="text-xs sm:text-sm font-semibold text-emerald-300">
                   {availabilityText}
                 </span>
@@ -228,14 +228,22 @@ export default function ContactSection({ settings }: ContactSectionProps) {
               </div>
 
               {success && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2.5 animate-in fade-in">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2.5 animate-in fade-in"
+                >
                   <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                   <span>{success}</span>
                 </div>
               )}
 
               {error && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-2.5 animate-in fade-in">
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-2.5 animate-in fade-in"
+                >
                   <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -244,11 +252,17 @@ export default function ContactSection({ settings }: ContactSectionProps) {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+                    >
                       Your Name *
                     </label>
                     <input
+                      id="contact-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -258,11 +272,17 @@ export default function ContactSection({ settings }: ContactSectionProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+                    >
                       Your Email *
                     </label>
                     <input
+                      id="contact-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -273,10 +293,15 @@ export default function ContactSection({ settings }: ContactSectionProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+                  >
                     Subject / Project Scope
                   </label>
                   <input
+                    id="contact-subject"
+                    name="subject"
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
@@ -286,10 +311,15 @@ export default function ContactSection({ settings }: ContactSectionProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+                  >
                     Your Message *
                   </label>
                   <textarea
+                    id="contact-message"
+                    name="message"
                     required
                     rows={5}
                     value={message}
