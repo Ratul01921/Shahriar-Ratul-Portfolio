@@ -285,6 +285,8 @@ export default function TestimonialsAdminPage() {
                 <option value={5}>5 Stars - Outstanding</option>
                 <option value={4}>4 Stars - Very Good</option>
                 <option value={3}>3 Stars - Good</option>
+                <option value={2}>2 Stars - Fair</option>
+                <option value={1}>1 Star - Poor</option>
               </select>
             </div>
           </div>

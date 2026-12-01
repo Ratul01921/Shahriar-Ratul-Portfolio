@@ -24,8 +24,15 @@ export async function POST(req: NextRequest) {
     const { email, password } = validation.data;
     const normalizedEmail = email.toLowerCase().trim();
 
-    const envAdminEmail = (process.env.ADMIN_EMAIL || "shahriarratul84@gmail.com").toLowerCase().trim();
-    const envAdminPassword = process.env.ADMIN_PASSWORD || "AdminSecureRatul2026!";
+    const isProd = process.env.NODE_ENV === "production";
+    const envAdminEmail = (
+      process.env.ADMIN_EMAIL || (isProd ? "" : "shahriarratul84@gmail.com")
+    )
+      .toLowerCase()
+      .trim();
+    const envAdminPassword =
+      process.env.ADMIN_PASSWORD || (isProd ? "" : "AdminSecureRatul2026!");
+    const hasEnvCredentials = Boolean(envAdminEmail && envAdminPassword);
 
     let authenticatedAdmin = null;
 
@@ -34,8 +41,8 @@ export async function POST(req: NextRequest) {
       if (db) {
         let admin = await Admin.findOne({ email: normalizedEmail }).select("+password");
 
-        // If no admin exists in DB yet, but matches env credentials, auto-initialize
-        if (!admin && normalizedEmail === envAdminEmail && password === envAdminPassword) {
+        // If no admin exists in DB yet, but matches explicit env credentials, auto-initialize
+        if (!admin && hasEnvCredentials && normalizedEmail === envAdminEmail && password === envAdminPassword) {
           const hashedPassword = await hashPassword(password);
           admin = await Admin.create({
             email: normalizedEmail,
@@ -63,8 +70,8 @@ export async function POST(req: NextRequest) {
       console.warn("Database lookup warning during login:", dbErr);
     }
 
-    // Fallback authentication if database is in initial setup/offline mode
-    if (!authenticatedAdmin) {
+    // Fallback authentication only when explicit env credentials are configured and DB is unavailable
+    if (!authenticatedAdmin && hasEnvCredentials) {
       if (normalizedEmail === envAdminEmail && password === envAdminPassword) {
         authenticatedAdmin = {
           id: "env_admin_id",
@@ -100,7 +107,7 @@ export async function POST(req: NextRequest) {
         role: authenticatedAdmin.role,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Login route error:", error);
     return NextResponse.json(
       { success: false, message: "An unexpected error occurred during authentication" },

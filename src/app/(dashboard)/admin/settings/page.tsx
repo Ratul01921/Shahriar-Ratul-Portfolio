@@ -66,12 +66,22 @@ export default function SettingsAdminPage() {
   };
 
   const toggleSection = (section: keyof IWebsiteSettings["sectionVisibility"]) => {
-    if (!settings.sectionVisibility) return;
+    const currentVisibility = settings.sectionVisibility || {
+      about: true,
+      skills: true,
+      experience: true,
+      education: true,
+      projects: true,
+      services: true,
+      aiJourney: true,
+      testimonials: true,
+      contact: true,
+    };
     setSettings({
       ...settings,
       sectionVisibility: {
-        ...settings.sectionVisibility,
-        [section]: !settings.sectionVisibility[section],
+        ...currentVisibility,
+        [section]: currentVisibility[section] === false,
       },
     });
   };

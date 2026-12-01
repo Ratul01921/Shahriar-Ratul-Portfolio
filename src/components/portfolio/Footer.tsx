@@ -2,20 +2,32 @@
 
 import { ArrowUp } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/shared/Icons";
+import { IWebsiteSettings } from "@/types";
 
-export default function Footer() {
+interface FooterProps {
+  settings?: Partial<IWebsiteSettings>;
+}
+
+export default function Footer({ settings }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const shortBio =
+    settings?.shortBio ||
+    "Shopify & MERN Stack Developer building modern web applications, high-converting eCommerce storefronts, and automated workflows.";
+  const githubUrl = settings?.githubUrl || "https://github.com/Ratul01921";
+  const linkedinUrl = settings?.linkedinUrl || "https://bd.linkedin.com/in/shahriarratul";
+  const visibility = settings?.sectionVisibility;
+
   const navLinks = [
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Services", href: "#services" },
-    { name: "Experience", href: "#experience" },
-    { name: "Contact", href: "#contact" },
-  ];
+    { name: "About", href: "#about", key: "about" as const },
+    { name: "Skills", href: "#skills", key: "skills" as const },
+    { name: "Projects", href: "#projects", key: "projects" as const },
+    { name: "Services", href: "#services", key: "services" as const },
+    { name: "Experience", href: "#experience", key: "experience" as const },
+    { name: "Contact", href: "#contact", key: "contact" as const },
+  ].filter((link) => !visibility || visibility[link.key] !== false);
 
   return (
     <footer className="relative bg-[#050811] border-t border-slate-800/80 py-12 px-4 sm:px-6 lg:px-8">
@@ -28,7 +40,7 @@ export default function Footer() {
               MD. Shahriar Ratul
             </h3>
             <p className="text-sm text-slate-400 leading-relaxed font-normal">
-              Shopify &amp; MERN Stack Developer building modern web applications, high-converting eCommerce storefronts, and automated workflows.
+              {shortBio}
             </p>
           </div>
 
@@ -63,7 +75,7 @@ export default function Footer() {
 
           <div className="flex items-center gap-3">
             <a
-              href="https://github.com/Ratul01921"
+              href={githubUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub Profile"
@@ -72,7 +84,7 @@ export default function Footer() {
               <GithubIcon className="w-4 h-4" />
             </a>
             <a
-              href="https://bd.linkedin.com/in/shahriarratul"
+              href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn Profile"

@@ -49,10 +49,10 @@ export default function ImageUploadField({
       return;
     }
 
-    // Client-side file size validation (5MB max)
-    const MAX_SIZE = 5 * 1024 * 1024;
+    // Client-side file size validation (4MB max for Vercel serverless compatibility)
+    const MAX_SIZE = 4 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      setErrorNotice("Image exceeds 5MB size limit. Please choose a smaller image.");
+      setErrorNotice("Image exceeds 4MB size limit. Please choose a smaller image.");
       return;
     }
 
@@ -69,7 +69,10 @@ export default function ImageUploadField({
         body: formData,
       });
 
-      const data = await res.json();
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await res.json()
+        : { success: false, message: await res.text() };
 
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to upload image.");
@@ -169,7 +172,7 @@ export default function ImageUploadField({
                   Click to select an image from your computer
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  PNG, JPG, WebP, or SVG up to 5MB (optimized on Cloudinary)
+                  PNG, JPG, WebP, or SVG up to 4MB (optimized on Cloudinary)
                 </p>
               </div>
             )}

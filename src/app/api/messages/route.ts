@@ -3,6 +3,7 @@ import { z } from "zod";
 import connectToDatabase from "@/lib/mongodb";
 import ContactMessage from "@/models/ContactMessage";
 import { getSession } from "@/lib/auth";
+import { isValidObjectId } from "@/lib/apiUtils";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -21,13 +22,16 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: true, messages: [], offline: true });
+    }
+
     const { searchParams } = new URL(req.url);
     const filter = searchParams.get("filter"); // 'unread', 'read', 'all'
     const search = searchParams.get("search");
 
-    await connectToDatabase();
-
-    const query: any = {};
+    const query: Record<string, unknown> = {};
     if (filter === "unread") {
       query.isRead = false;
     } else if (filter === "read") {
@@ -45,7 +49,7 @@ export async function GET(req: NextRequest) {
 
     const messages = await ContactMessage.find(query).sort({ createdAt: -1 }).lean();
     return NextResponse.json({ success: true, messages });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ success: false, message: "Failed to fetch messages" }, { status: 500 });
   }
 }
@@ -78,7 +82,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json(
+        { success: false, message: "Database is temporarily unavailable. Please try again shortly." },
+        { status: 503 }
+      );
+    }
 
     const created = await ContactMessage.create({
       ...validation.data,
@@ -109,16 +119,27 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const { id, isRead } = body;
 
-    if (!id) {
-      return NextResponse.json({ success: false, message: "Message ID is required" }, { status: 400 });
+    if (!id || !isValidObjectId(id)) {
+      return NextResponse.json({ success: false, message: "Valid Message ID is required" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const updated = await ContactMessage.findByIdAndUpdate(id, { isRead }, { new: true });
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: false, message: "Database unavailable" }, { status: 503 });
+    }
+
+    const updated = await ContactMessage.findByIdAndUpdate(
+      id,
+      { isRead: Boolean(isRead) },
+      { new: true }
+    );
+
+    if (!updated) {
+      return NextResponse.json({ success: false, message: "Message not found" }, { status: 404 });
+    }
 
     return NextResponse.json({ success: true, message: updated });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ success: false, message: "Error updating message status" }, { status: 500 });
   }
 }
-

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { v2 as cloudinary } from "cloudinary";
+import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import { getSession } from "@/lib/auth";
 
 const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -45,11 +45,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "No file provided" }, { status: 400 });
     }
 
-    // Validate size (max 5MB)
-    const MAX_SIZE = 5 * 1024 * 1024;
+    // Validate size (max 4MB to stay safely below Vercel's 4.5MB serverless request body limit)
+    const MAX_SIZE = 4 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { success: false, message: "File exceeds 5MB size limit. Please upload a smaller image." },
+        { success: false, message: "File exceeds 4MB size limit. Please upload a smaller image." },
         { status: 400 }
       );
     }
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const uploadResult: any = await new Promise((resolve, reject) => {
+    const uploadResult = await new Promise<UploadApiResponse>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
             transformation: [{ quality: "auto", fetch_format: "auto" }],
           },
           (error, result) => {
-            if (error) reject(error);
+            if (error || !result) reject(error || new Error("Empty upload result"));
             else resolve(result);
           }
         )
@@ -90,10 +90,11 @@ export async function POST(req: NextRequest) {
       height: uploadResult.height,
       format: uploadResult.format,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cloudinary upload error:", error);
+    const message = error instanceof Error ? error.message : "Failed to upload image to Cloudinary";
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to upload image to Cloudinary" },
+      { success: false, message },
       { status: 500 }
     );
   }
@@ -127,10 +128,11 @@ export async function DELETE(req: NextRequest) {
       result,
       message: "Image deleted from Cloudinary",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cloudinary delete error:", error);
+    const message = error instanceof Error ? error.message : "Failed to delete image from Cloudinary";
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to delete image from Cloudinary" },
+      { success: false, message },
       { status: 500 }
     );
   }

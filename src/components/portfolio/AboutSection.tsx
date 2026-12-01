@@ -20,6 +20,12 @@ interface AboutSectionProps {
 export default function AboutSection({ settings }: AboutSectionProps) {
   const profileImage = settings?.profileImage;
   const location = settings?.location || "Dhaka, Bangladesh";
+  const bioParagraphs = settings?.fullBio
+    ? settings.fullBio
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
 
   const stats = [
     {
@@ -148,14 +154,22 @@ export default function AboutSection({ settings }: AboutSectionProps) {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-7 space-y-6"
           >
-            {/* Shortened, Concise Narrative */}
+            {/* Concise Narrative (Database-Driven via WebsiteSettings.fullBio) */}
             <div className="space-y-3.5 text-slate-200 text-base sm:text-lg leading-relaxed">
-              <p>
-                I am <strong className="text-white font-semibold">MD. Shahriar Ratul</strong>, a <span className="text-cyan-300 font-medium">Shopify &amp; MERN Stack Developer</span> with over <strong className="text-white font-semibold">2+ years of professional experience</strong> and <span className="text-cyan-300 font-semibold">250+ websites built</span>. I specialize in developing high-converting eCommerce storefronts and building scalable, end-to-end web applications.
-              </p>
-              <p>
-                Through my work at <strong className="text-white font-medium">Softvence Agency (Betopia Group)</strong> and client projects, I engineer bespoke Shopify themes (stores generating <span className="text-emerald-300 font-semibold">1,000+ sales</span>), alongside full-stack systems using <strong className="text-white font-medium">React.js, Next.js, Node.js, Express, and MongoDB</strong>. I focus on clean code, practical problem-solving, and integrating modern AI workflows to deliver fast, reliable digital products.
-              </p>
+              {bioParagraphs.length > 0 ? (
+                bioParagraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))
+              ) : (
+                <>
+                  <p>
+                    I am <strong className="text-white font-semibold">MD. Shahriar Ratul</strong>, a <span className="text-cyan-300 font-medium">Shopify &amp; MERN Stack Developer</span> with over <strong className="text-white font-semibold">2+ years of professional experience</strong> and <span className="text-cyan-300 font-semibold">250+ websites built</span>. I specialize in developing high-converting eCommerce storefronts and building scalable, end-to-end web applications.
+                  </p>
+                  <p>
+                    Through my work at <strong className="text-white font-medium">Softvence Agency (Betopia Group)</strong> and client projects, I engineer bespoke Shopify themes (stores generating <span className="text-emerald-300 font-semibold">1,000+ sales</span>), alongside full-stack systems using <strong className="text-white font-medium">React.js, Next.js, Node.js, Express, and MongoDB</strong>. I focus on clean code, practical problem-solving, and integrating modern AI workflows to deliver fast, reliable digital products.
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Core Capability Checklist */}

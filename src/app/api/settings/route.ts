@@ -1,48 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import connectToDatabase from "@/lib/mongodb";
 import WebsiteSettings from "@/models/WebsiteSettings";
 import { getSession } from "@/lib/auth";
+import { DEFAULT_WEBSITE_SETTINGS } from "@/lib/defaultData";
+import { revalidatePortfolio, stripImmutableFields } from "@/lib/apiUtils";
+
+const settingsUpdateSchema = z.object({
+  siteTitle: z.string().min(1).optional(),
+  siteDescription: z.string().min(1).optional(),
+  headline: z.string().min(1).optional(),
+  subheadline: z.string().min(1).optional(),
+  shortBio: z.string().optional(),
+  fullBio: z.string().optional(),
+  profileImage: z.string().optional(),
+  profileImagePublicId: z.string().optional(),
+  location: z.string().optional(),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+  githubUrl: z.string().optional(),
+  linkedinUrl: z.string().optional(),
+  resumeUrl: z.string().optional(),
+  isAvailableForHire: z.boolean().optional(),
+  availabilityStatusText: z.string().optional(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  keywords: z.array(z.string()).optional(),
+  sectionVisibility: z
+    .object({
+      about: z.boolean().optional(),
+      skills: z.boolean().optional(),
+      experience: z.boolean().optional(),
+      education: z.boolean().optional(),
+      projects: z.boolean().optional(),
+      services: z.boolean().optional(),
+      aiJourney: z.boolean().optional(),
+      testimonials: z.boolean().optional(),
+      contact: z.boolean().optional(),
+    })
+    .optional(),
+});
 
 export async function GET() {
   try {
-    await connectToDatabase();
-    let settings = await WebsiteSettings.findOne().lean();
-
-    if (!settings) {
-      // Create default settings if not exists
-      settings = await WebsiteSettings.create({
-        siteTitle: "MD. Shahriar Ratul — Shopify & MERN Stack Developer",
-        siteDescription:
-          "Personal portfolio of MD. Shahriar Ratul, specializing in modern Shopify storefronts, full-stack MERN applications, and intelligent AI workflows.",
-        headline: "Building for the web. Evolving with AI.",
-        subheadline:
-          "I build high-performing Shopify storefronts and modern full-stack web applications, while continuously exploring AI-powered applications and intelligent automation.",
-        shortBio:
-          "Developer with professional experience in Shopify theme development, Liquid, storefront customization, product data migration, React.js, Next.js, Node.js, Express.js, and MongoDB.",
-        fullBio:
-          "I am a developer focused on building modern, responsive, user-friendly web applications and high-converting Shopify storefronts. I have professional experience working with Shopify theme development, Shopify Liquid, storefront customization, product data migration, React.js, Next.js, Node.js, Express.js, and MongoDB. I am also continuously learning and adapting to the changing software development landscape, especially AI-powered applications, AI agents, intelligent automation, and modern development workflows.",
-        location: "Dhaka, Bangladesh",
-        email: "shahriarratul84@gmail.com",
-        githubUrl: "https://github.com/Ratul01921",
-        linkedinUrl: "https://bd.linkedin.com/in/shahriarratul",
-        isAvailableForHire: true,
-        availabilityStatusText: "Available for new projects & opportunities",
-        sectionVisibility: {
-          about: true,
-          skills: true,
-          experience: true,
-          education: true,
-          projects: true,
-          services: true,
-          aiJourney: true,
-          testimonials: true,
-          contact: true,
-        },
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({
+        success: true,
+        settings: DEFAULT_WEBSITE_SETTINGS,
+        offline: true,
       });
     }
 
+    let settings = await WebsiteSettings.findOne().lean();
+
+    if (!settings) {
+      const created = await WebsiteSettings.create(DEFAULT_WEBSITE_SETTINGS);
+      settings = created.toObject();
+    }
+
     return NextResponse.json({ success: true, settings });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ success: false, message: "Failed to fetch website settings" }, { status: 500 });
   }
 }
@@ -54,14 +72,27 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    await connectToDatabase();
+    const rawBody = stripImmutableFields(await req.json());
+    const validation = settingsUpdateSchema.safeParse(rawBody);
+    if (!validation.success) {
+      return NextResponse.json(
+        { success: false, message: validation.error.issues[0]?.message || "Validation error" },
+        { status: 400 }
+      );
+    }
 
-    const updated = await WebsiteSettings.findOneAndUpdate({}, body, {
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: false, message: "Database unavailable" }, { status: 503 });
+    }
+
+    const updated = await WebsiteSettings.findOneAndUpdate({}, validation.data, {
       new: true,
       upsert: true,
       runValidators: true,
     });
+
+    revalidatePortfolio();
 
     return NextResponse.json({ success: true, settings: updated });
   } catch (error: any) {
@@ -71,4 +102,3 @@ export async function PUT(req: NextRequest) {
     );
   }
 }
-

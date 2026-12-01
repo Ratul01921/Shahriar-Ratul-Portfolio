@@ -3,12 +3,13 @@ import { z } from "zod";
 import connectToDatabase from "@/lib/mongodb";
 import Project from "@/models/Project";
 import { getSession } from "@/lib/auth";
+import { revalidatePortfolio } from "@/lib/apiUtils";
 
 const projectSchema = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z.string().optional(),
   description: z.string().min(1, "Description is required"),
-  shortDescription: z.string().optional(),
+  shortDescription: z.string().optional().default(""),
   category: z.enum([
     "Shopify Development",
     "MERN Stack",
@@ -30,13 +31,25 @@ const projectSchema = z.object({
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const isAdmin = searchParams.get("admin") === "true";
+    const wantsAdmin = searchParams.get("admin") === "true";
     const category = searchParams.get("category");
     const featured = searchParams.get("featured");
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: true, projects: [], offline: true });
+    }
 
-    const query: any = {};
+    let isAdmin = false;
+    if (wantsAdmin) {
+      const session = await getSession();
+      if (!session) {
+        return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      }
+      isAdmin = true;
+    }
+
+    const query: Record<string, unknown> = {};
     if (!isAdmin) {
       query.isPublished = true;
     }
@@ -78,22 +91,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json(
+        { success: false, message: "Database is currently unavailable" },
+        { status: 503 }
+      );
+    }
 
     const data = validation.data;
-    const slug =
-      data.slug?.trim() ||
+    const baseSlug =
+      data.slug?.trim().toLowerCase() ||
       data.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)+/g, "") +
-        "-" +
-        Date.now().toString().slice(-4);
+        .replace(/(^-|-$)+/g, "");
+
+    let slug = baseSlug || `project-${Date.now().toString().slice(-4)}`;
+    const existingSlug = await Project.findOne({ slug }).lean();
+    if (existingSlug) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
 
     const project = await Project.create({
       ...data,
       slug,
     });
+
+    revalidatePortfolio();
 
     return NextResponse.json({ success: true, project }, { status: 201 });
   } catch (error: any) {
@@ -104,4 +129,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

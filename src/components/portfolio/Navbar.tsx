@@ -16,19 +16,30 @@ import {
   FileDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IWebsiteSettings } from "@/types";
+
+interface NavbarProps {
+  resumeUrl?: string;
+  sectionVisibility?: IWebsiteSettings["sectionVisibility"];
+}
 
 const navLinks = [
-  { name: "Home", href: "#home", icon: Home },
-  { name: "About", href: "#about", icon: User },
-  { name: "Skills", href: "#skills", icon: Cpu },
-  { name: "Projects", href: "#projects", icon: FolderGit2 },
-  { name: "Services", href: "#services", icon: Layers },
-  { name: "AI Journey", href: "#ai-journey", icon: Bot },
-  { name: "Experience", href: "#experience", icon: Briefcase },
-  { name: "Contact", href: "#contact", icon: Mail },
-];
+  { name: "Home", href: "#home", icon: Home, visibilityKey: null },
+  { name: "About", href: "#about", icon: User, visibilityKey: "about" },
+  { name: "Skills", href: "#skills", icon: Cpu, visibilityKey: "skills" },
+  { name: "Projects", href: "#projects", icon: FolderGit2, visibilityKey: "projects" },
+  { name: "Services", href: "#services", icon: Layers, visibilityKey: "services" },
+  { name: "AI Journey", href: "#ai-journey", icon: Bot, visibilityKey: "aiJourney" },
+  { name: "Experience", href: "#experience", icon: Briefcase, visibilityKey: "experience" },
+  { name: "Contact", href: "#contact", icon: Mail, visibilityKey: "contact" },
+] as const;
 
-export default function Navbar() {
+export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
+  const cvHref = resumeUrl?.trim() || "/MD_Shahriar_Ratul_CV.pdf";
+  const visibleLinks = navLinks.filter((link) => {
+    if (!link.visibilityKey || !sectionVisibility) return true;
+    return sectionVisibility[link.visibilityKey] !== false;
+  });
   const [activeSection, setActiveSection] = useState("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,7 +48,9 @@ export default function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 25);
 
-      const sections = navLinks.map((link) => link.href.substring(1));
+      const sections = navLinks
+        .filter((link) => !link.visibilityKey || !sectionVisibility || sectionVisibility[link.visibilityKey] !== false)
+        .map((link) => link.href.substring(1));
       const scrollPosition = window.scrollY + 220;
 
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -54,7 +67,7 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [sectionVisibility]);
 
   const scrollTo = (href: string) => {
     setMobileMenuOpen(false);
@@ -78,7 +91,7 @@ export default function Navbar() {
       >
         {/* Desktop Nav Items — Balanced & Centered */}
         <div className="hidden lg:flex items-center gap-1.5">
-          {navLinks.map((link) => {
+          {visibleLinks.map((link) => {
             const Icon = link.icon;
             const isActive = activeSection === link.href.substring(1);
 
@@ -106,7 +119,7 @@ export default function Navbar() {
 
         {/* Mobile / Tablet View: Essential Jump Icons & Toggle */}
         <div className="flex lg:hidden items-center gap-1">
-          {navLinks.slice(0, 5).map((link) => {
+          {visibleLinks.slice(0, 5).map((link) => {
             const Icon = link.icon;
             const isActive = activeSection === link.href.substring(1);
             return (
@@ -177,7 +190,7 @@ export default function Navbar() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                {navLinks.map((link) => {
+                {visibleLinks.map((link) => {
                   const Icon = link.icon;
                   const isActive = activeSection === link.href.substring(1);
 
@@ -206,8 +219,10 @@ export default function Navbar() {
               {/* Quick CV Download in Mobile Drawer */}
               <div className="pt-2 border-t border-slate-800/80">
                 <a
-                  href="/MD_Shahriar_Ratul_CV.pdf"
-                  download="MD_Shahriar_Ratul_CV.pdf"
+                  href={cvHref}
+                  target={cvHref.startsWith("http") ? "_blank" : undefined}
+                  rel={cvHref.startsWith("http") ? "noreferrer" : undefined}
+                  download={!cvHref.startsWith("http") ? "MD_Shahriar_Ratul_CV.pdf" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/25 transition cursor-pointer"
                 >

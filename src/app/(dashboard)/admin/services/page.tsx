@@ -268,7 +268,26 @@ export default function ServicesAdminPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                Service Icon
+              </label>
+              <select
+                value={formData.icon || "ShoppingBag"}
+                onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-teal-400"
+              >
+                <option value="ShoppingBag">ShoppingBag (Shopify)</option>
+                <option value="Sliders">Sliders (Customization)</option>
+                <option value="Database">Database (Migration)</option>
+                <option value="Layers">Layers (Full-Stack)</option>
+                <option value="Zap">Zap (Performance / Next.js)</option>
+                <option value="Smartphone">Smartphone (Responsive UI)</option>
+                <option value="Bot">Bot (AI & Automation)</option>
+              </select>
+            </div>
+
             <div>
               <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
                 Display Order

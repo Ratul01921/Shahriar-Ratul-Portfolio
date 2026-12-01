@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, Sparkles, Save, Loader2, Link2, MapPin, Mail, FileText, CheckCircle2 } from "lucide-react";
+import { User, Sparkles, Save, Loader2, Link2, MapPin, Mail, Phone, FileText, CheckCircle2 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/shared/Icons";
 import { toast } from "sonner";
 import ImageUploadField from "@/components/admin/ImageUploadField";
@@ -198,7 +198,7 @@ export default function AboutAdminPage() {
         <div className="glow-card rounded-2xl p-6 border border-slate-800 space-y-4">
           <h3 className="text-sm font-semibold text-white">Contact &amp; Social Links</h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
                 Location
@@ -226,6 +226,22 @@ export default function AboutAdminPage() {
                   value={settings.email || ""}
                   onChange={(e) => setSettings({ ...settings, email: e.target.value })}
                   placeholder="shahriarratul84@gmail.com"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                Phone Number (Optional)
+              </label>
+              <div className="relative">
+                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={settings.phone || ""}
+                  onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
+                  placeholder="+880 1XXX-XXXXXX"
                   className="w-full pl-10 pr-4 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
                 />
               </div>
@@ -267,15 +283,15 @@ export default function AboutAdminPage() {
 
             <div>
               <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
-                Resume Download Link
+                Resume / CV Path or URL
               </label>
               <div className="relative">
                 <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
-                  type="url"
+                  type="text"
                   value={settings.resumeUrl || ""}
                   onChange={(e) => setSettings({ ...settings, resumeUrl: e.target.value })}
-                  placeholder="https://drive.google.com/..."
+                  placeholder="/MD_Shahriar_Ratul_CV.pdf or https://..."
                   className="w-full pl-10 pr-4 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
                 />
               </div>

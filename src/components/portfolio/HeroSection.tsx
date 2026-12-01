@@ -44,9 +44,10 @@ function TypewriterRole() {
       timeout = setTimeout(() => setIsDeleting(true), 2200);
     } else if (isDeleting && currentText === "") {
       // Switch to next role
-      setIsDeleting(false);
-      setCurrentRoleIndex((prev) => (prev + 1) % ROLES.length);
-      timeout = setTimeout(() => {}, 250);
+      timeout = setTimeout(() => {
+        setIsDeleting(false);
+        setCurrentRoleIndex((prev) => (prev + 1) % ROLES.length);
+      }, 250);
     } else {
       // Smooth typing and deleting cadence
       const speed = isDeleting ? 38 : 72;
@@ -86,6 +87,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
     settings?.availabilityStatusText || "Available for new projects & opportunities";
   const githubUrl = settings?.githubUrl || "https://github.com/Ratul01921";
   const linkedinUrl = settings?.linkedinUrl || "https://bd.linkedin.com/in/shahriarratul";
+  const resumeUrl = settings?.resumeUrl?.trim() || "/MD_Shahriar_Ratul_CV.pdf";
 
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -202,9 +204,14 @@ export default function HeroSection({ settings }: HeroSectionProps) {
           </div>
 
           {/* Supporting Pitch */}
-          <p className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-            {subheadline}
-          </p>
+          <div className="space-y-2">
+            <p className="text-sm sm:text-base font-semibold text-cyan-300/90 tracking-wide">
+              {headline}
+            </p>
+            <p className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+              {subheadline}
+            </p>
+          </div>
 
           {/* Location & Quick Meta */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs sm:text-sm text-slate-300 pt-0.5">
@@ -223,8 +230,10 @@ export default function HeroSection({ settings }: HeroSectionProps) {
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-3">
             {/* CTA 1: Download CV (Verified Real PDF Download) */}
             <a
-              href="/MD_Shahriar_Ratul_CV.pdf"
-              download="MD_Shahriar_Ratul_CV.pdf"
+              href={resumeUrl}
+              target={resumeUrl.startsWith("http") ? "_blank" : undefined}
+              rel={resumeUrl.startsWith("http") ? "noreferrer" : undefined}
+              download={!resumeUrl.startsWith("http") ? "MD_Shahriar_Ratul_CV.pdf" : undefined}
               className="px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-xl shadow-cyan-500/30 hover:shadow-cyan-500/45 transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer min-h-[48px] group"
               title="Download MD. Shahriar Ratul's Official CV (PDF)"
             >

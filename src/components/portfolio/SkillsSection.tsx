@@ -10,10 +10,6 @@ import {
   Wrench,
   Bot,
   Cpu,
-  CheckCircle,
-  ShieldCheck,
-  Layers,
-  Terminal,
 } from "lucide-react";
 import {
   ShopifyIcon,
@@ -36,66 +32,69 @@ interface SkillsSectionProps {
   skills: ISkill[];
 }
 
+import type { ComponentType } from "react";
+
 const CATEGORY_CONFIG: Record<
   SkillCategory,
   {
-    icon: any;
-    color: string;
-    borderColor: string;
-    badgeBg: string;
-    accentGlow: string;
+    icon: ComponentType<{ className?: string }>;
+    subtitle: string;
+    tag: string;
+    accentText: string;
+    accentIconBg: string;
   }
 > = {
   "Frontend Development": {
     icon: Code2,
-    color: "text-cyan-400",
-    borderColor: "border-cyan-500/30 hover:border-cyan-400/60",
-    badgeBg: "bg-cyan-950/40 text-cyan-200 border-cyan-800/50 hover:bg-cyan-900/50 hover:border-cyan-400/50",
-    accentGlow: "rgba(6,182,212,0.12)",
-  },
-  "Backend Development": {
-    icon: Server,
-    color: "text-blue-400",
-    borderColor: "border-blue-500/30 hover:border-blue-400/60",
-    badgeBg: "bg-blue-950/40 text-blue-200 border-blue-800/50 hover:bg-blue-900/50 hover:border-blue-400/50",
-    accentGlow: "rgba(59,130,246,0.12)",
-  },
-  Database: {
-    icon: Database,
-    color: "text-teal-400",
-    borderColor: "border-teal-500/30 hover:border-teal-400/60",
-    badgeBg: "bg-teal-950/40 text-teal-200 border-teal-800/50 hover:bg-teal-900/50 hover:border-teal-400/50",
-    accentGlow: "rgba(20,184,166,0.12)",
+    subtitle: "Interactive UI, SSR & Responsive Architecture",
+    tag: "Frontend",
+    accentText: "text-cyan-400",
+    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
   },
   "Shopify Development": {
     icon: ShoppingBag,
-    color: "text-emerald-400",
-    borderColor: "border-emerald-500/30 hover:border-emerald-400/60",
-    badgeBg: "bg-emerald-950/40 text-emerald-200 border-emerald-800/50 hover:bg-emerald-900/50 hover:border-emerald-400/50",
-    accentGlow: "rgba(16,185,129,0.12)",
+    subtitle: "Custom Liquid Themes & Online Store 2.0",
+    tag: "E-Commerce",
+    accentText: "text-emerald-400",
+    accentIconBg: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400",
+  },
+  "Backend Development": {
+    icon: Server,
+    subtitle: "RESTful APIs, Auth & Server Engineering",
+    tag: "Backend",
+    accentText: "text-cyan-400",
+    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
   },
   "Tools & Technologies": {
     icon: Wrench,
-    color: "text-amber-400",
-    borderColor: "border-amber-500/30 hover:border-amber-400/60",
-    badgeBg: "bg-amber-950/40 text-amber-200 border-amber-800/50 hover:bg-amber-900/50 hover:border-amber-400/50",
-    accentGlow: "rgba(245,158,11,0.12)",
+    subtitle: "Deployment, Media, Validation & Workflow",
+    tag: "Tooling",
+    accentText: "text-blue-400",
+    accentIconBg: "bg-blue-500/10 border-blue-500/25 text-blue-400",
+  },
+  Database: {
+    icon: Database,
+    subtitle: "NoSQL Modeling, Atlas & Auth Systems",
+    tag: "Data Layer",
+    accentText: "text-cyan-400",
+    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
   },
   "AI & Automation": {
     icon: Bot,
-    color: "text-purple-400",
-    borderColor: "border-purple-500/30 hover:border-purple-400/60",
-    badgeBg: "bg-purple-950/40 text-purple-200 border-purple-800/50 hover:bg-purple-900/50 hover:border-purple-400/50",
-    accentGlow: "rgba(168,85,247,0.12)",
+    subtitle: "Agent Workflows & Practical LLM Integration",
+    tag: "AI Frontier",
+    accentText: "text-blue-400",
+    accentIconBg: "bg-blue-500/10 border-blue-500/25 text-blue-400",
   },
 };
 
+// Ordered to pair balanced card heights cleanly across the 2-column grid
 const ORDERED_CATEGORIES: SkillCategory[] = [
   "Frontend Development",
-  "Backend Development",
-  "Database",
   "Shopify Development",
+  "Backend Development",
   "Tools & Technologies",
+  "Database",
   "AI & Automation",
 ];
 
@@ -143,16 +142,16 @@ function getSkillIcon(name: string, category: SkillCategory) {
   if (lower.includes("git")) return <GitIcon className="w-4 h-4 text-orange-400 shrink-0" />;
   if (lower.includes("firebase")) return <FirebaseIcon className="w-4 h-4 text-amber-400 shrink-0" />;
   if (lower.includes("figma")) return <FigmaIcon className="w-4 h-4 text-pink-400 shrink-0" />;
-  if (lower.includes("ai") || lower.includes("agent")) return <Bot className="w-4 h-4 text-purple-400 shrink-0" />;
+  if (lower.includes("ai") || lower.includes("agent")) return <Bot className="w-4 h-4 text-cyan-400 shrink-0" />;
 
   const Fallback = CATEGORY_CONFIG[category]?.icon || Code2;
-  return <Fallback className={`w-4 h-4 ${CATEGORY_CONFIG[category]?.color || "text-cyan-400"} shrink-0`} />;
+  return <Fallback className={`w-4 h-4 ${CATEGORY_CONFIG[category]?.accentText || "text-cyan-400"} shrink-0`} />;
 }
 
 export default function SkillsSection({ skills }: SkillsSectionProps) {
   const [activeTab, setActiveTab] = useState<"All" | SkillCategory>("All");
 
-  // Group skills by category
+  // Group enabled skills by category
   const groupedSkills = ORDERED_CATEGORIES.reduce(
     (acc, cat) => {
       acc[cat] = skills
@@ -163,16 +162,17 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
     {} as Record<SkillCategory, ISkill[]>
   );
 
-  const displayedCategories =
+  const displayedCategories = (
     activeTab === "All"
       ? ORDERED_CATEGORIES
-      : ORDERED_CATEGORIES.filter((c) => c === activeTab);
+      : ORDERED_CATEGORIES.filter((c) => c === activeTab)
+  ).filter((cat) => (groupedSkills[cat]?.length || 0) > 0);
 
   return (
     <section id="skills" className="relative py-28 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 bg-dot-pattern overflow-hidden">
       {/* Background ambient lighting */}
       <div className="absolute top-1/4 left-10 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-10 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 right-10 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl w-full mx-auto space-y-16 relative z-10">
         {/* Section Heading */}
@@ -313,92 +313,123 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
           </motion.div>
         </div>
 
-        {/* Category Filter Pills (No counts displayed) */}
-        <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
-          <button
-            onClick={() => setActiveTab("All")}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer ${
-              activeTab === "All"
-                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20 font-semibold"
-                : "bg-[#0c1222] text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700"
-            }`}
-          >
-            All Categories
-          </button>
-          {ORDERED_CATEGORIES.map((cat) => (
+        {/* Categorized Technology Matrix */}
+        <div className="space-y-8 pt-2">
+          {/* Category Filter Bar */}
+          <div className="flex items-center justify-center gap-2 flex-wrap">
             <button
-              key={cat}
-              onClick={() => setActiveTab(cat)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer ${
-                activeTab === cat
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20 font-semibold"
-                  : "bg-[#0c1222] text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700"
+              onClick={() => setActiveTab("All")}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
+                activeTab === "All"
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-semibold"
+                  : "bg-[#0a101f] text-slate-300 hover:text-white border border-slate-800 hover:border-cyan-500/40"
               }`}
             >
-              {cat}
+              All Categories
             </button>
-          ))}
-        </div>
+            {ORDERED_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveTab(cat)}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
+                  activeTab === cat
+                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-semibold"
+                    : "bg-[#0a101f] text-slate-300 hover:text-white border border-slate-800 hover:border-cyan-500/40"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
-        {/* Categorized Skills Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
-            {displayedCategories.map((category) => {
-              const categorySkills = groupedSkills[category] || [];
-              if (categorySkills.length === 0) return null;
+          {/* Harmonized 2-Column Matrix (or Single Focused Panel when Filtered) */}
+          {displayedCategories.length === 0 ? (
+            <div className="p-12 text-center border border-dashed border-slate-800 rounded-3xl max-w-md mx-auto">
+              <Cpu className="w-10 h-10 text-slate-600 mx-auto mb-3" />
+              <p className="text-sm font-medium text-slate-300">No skills available in this category</p>
+            </div>
+          ) : (
+            <div
+              className={
+                activeTab === "All"
+                  ? "grid grid-cols-1 lg:grid-cols-2 gap-6"
+                  : "max-w-5xl mx-auto"
+              }
+            >
+              <AnimatePresence mode="popLayout">
+                {displayedCategories.map((category) => {
+                  const categorySkills = groupedSkills[category] || [];
+                  const config = CATEGORY_CONFIG[category];
+                  const Icon = config.icon;
+                  const isFilteredSingle = activeTab !== "All";
 
-              const config = CATEGORY_CONFIG[category];
-              const Icon = config.icon;
+                  return (
+                    <motion.div
+                      key={category}
+                      layout
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.3 }}
+                      className="glow-card rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-800/90 hover:border-cyan-500/35 transition-all duration-300 space-y-5"
+                    >
+                      {/* Clean Header */}
+                      <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${config.accentIconBg}`}>
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                              {category}
+                            </h3>
+                            <p className="text-xs text-slate-400 font-medium truncate">
+                              {config.subtitle}
+                            </p>
+                          </div>
+                        </div>
 
-              return (
-                <motion.div
-                  key={category}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.35 }}
-                  className={`glow-card rounded-2xl p-6 sm:p-7 border ${config.borderColor} transition-all duration-300 flex flex-col justify-between`}
-                >
-                  <div className="space-y-5">
-                    {/* Category Header (No count indicator) */}
-                    <div className="flex items-center gap-3.5 pb-2 border-b border-slate-800/80">
-                      <div className="p-3 rounded-xl bg-[#0a0f1d] border border-slate-800 shrink-0">
-                        <Icon className={`w-5 h-5 ${config.color}`} />
-                      </div>
-                      <div>
-                        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                          {category}
-                        </h3>
-                        <p className="text-xs text-slate-400 font-medium">
-                          Production Verified
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Skills Pills List with Real SVG Icons */}
-                    <div className="flex flex-wrap gap-2.5 pt-1">
-                      {categorySkills.map((skill) => (
-                        <span
-                          key={skill._id || skill.name}
-                          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${config.badgeBg}`}
-                        >
-                          {getSkillIcon(skill.name, category)}
-                          <span>{skill.name}</span>
+                        <span className="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-slate-300 text-[11px] font-mono font-medium shrink-0">
+                          {config.tag}
                         </span>
-                      ))}
-                    </div>
-                  </div>
+                      </div>
 
-                  <div className="mt-6 pt-3.5 border-t border-slate-800/70 flex items-center justify-between text-xs text-slate-400">
-                    <span className="font-medium text-slate-300">Competence</span>
-                    <span className="text-cyan-400 font-mono flex items-center gap-1.5 font-medium">
-                      <CheckCircle className="w-3.5 h-3.5" /> Production Ready
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+                      {/* Uniform Dark-Slate Skill Grid Matching Site Palette */}
+                      <div
+                        className={
+                          isFilteredSingle
+                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+                            : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                        }
+                      >
+                        {categorySkills.map((skill) => (
+                          <div
+                            key={skill._id || skill.name}
+                            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#070b15]/95 border border-slate-800/90 hover:border-cyan-500/40 hover:bg-[#0b1324] transition-all duration-200 group/item min-h-[44px]"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800/90 group-hover/item:border-cyan-500/30 flex items-center justify-center shrink-0 transition-colors">
+                                {getSkillIcon(skill.name, category)}
+                              </span>
+                              <span className="text-xs sm:text-[13px] font-medium text-slate-200 group-hover/item:text-white transition-colors leading-snug truncate">
+                                {skill.name}
+                              </span>
+                            </div>
+
+                            {isFilteredSingle && skill.proficiencyLevel && (
+                              <span className="text-[10px] font-mono text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md shrink-0">
+                                {skill.proficiencyLevel}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
       </div>
     </section>

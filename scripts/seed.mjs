@@ -26,6 +26,10 @@ function loadEnv() {
   }
 }
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 loadEnv();
 
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -39,52 +43,45 @@ async function runSeed() {
   }
 
   const maskedUri = MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, "//***:***@");
-  console.log("🌱 Starting Database Seed for MD. Shahriar Ratul Portfolio...");
+  console.log("🌱 Running Non-Destructive Idempotent Portfolio Seed / Migration...");
   console.log(`📡 Connecting to MongoDB at: ${maskedUri} ...`);
 
   try {
     await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-    console.log("✅ Connected to MongoDB Atlas");
+    console.log("✅ Connected to MongoDB");
 
     const db = mongoose.connection.db;
+    const now = new Date();
 
-    // 1. Admin Setup
-    console.log("👤 Setting up Admin Account...");
+    // 1. Admin Setup (preserve existing admin account & password if already present)
+    console.log("👤 Checking Admin Account...");
     const adminCollection = db.collection("admins");
     const existingAdmin = await adminCollection.findOne({ email: ADMIN_EMAIL });
-    const salt = await bcrypt.genSalt(12);
-    const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, salt);
-
     if (existingAdmin) {
-      await adminCollection.updateOne(
-        { email: ADMIN_EMAIL },
-        {
-          $set: {
-            password: hashedPassword,
-            name: "MD. Shahriar Ratul",
-            role: "admin",
-            updatedAt: new Date(),
-          },
-        }
-      );
-      console.log(`✅ Admin updated: ${ADMIN_EMAIL}`);
+      console.log(`ℹ️ Existing admin preserved: ${ADMIN_EMAIL}`);
     } else {
-      await adminCollection.insertOne({
-        email: ADMIN_EMAIL,
-        password: hashedPassword,
-        name: "MD. Shahriar Ratul",
-        role: "admin",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-      console.log(`✅ Admin created: ${ADMIN_EMAIL}`);
+      const anyAdmin = await adminCollection.findOne({});
+      if (anyAdmin) {
+        console.log("ℹ️ Existing admin account already present in database; skipping creation.");
+      } else {
+        const salt = await bcrypt.genSalt(12);
+        const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, salt);
+        await adminCollection.insertOne({
+          email: ADMIN_EMAIL,
+          password: hashedPassword,
+          name: "MD. Shahriar Ratul",
+          role: "admin",
+          createdAt: now,
+          updatedAt: now,
+        });
+        console.log(`✅ Initial admin created: ${ADMIN_EMAIL}`);
+      }
     }
 
-    // 2. Website Settings
-    console.log("⚙️ Setting up Website Settings...");
+    // 2. Website Settings (preserve existing settings; only backfill missing fields)
+    console.log("⚙️ Checking Website Settings...");
     const settingsCollection = db.collection("websitesettings");
-    await settingsCollection.deleteMany({});
-    await settingsCollection.insertOne({
+    const defaultSettings = {
       siteTitle: "MD. Shahriar Ratul — Shopify & MERN Stack Developer",
       siteDescription:
         "Personal portfolio of MD. Shahriar Ratul, specializing in modern Shopify storefronts, full-stack MERN applications, and intelligent AI workflows.",
@@ -94,8 +91,9 @@ async function runSeed() {
       shortBio:
         "Shopify & MERN Stack Developer with 2+ years of experience and 250+ websites built, creating conversion-driven storefronts and scalable web applications.",
       fullBio:
-        "I am a Shopify & MERN Stack Developer with over 2 years of professional experience and 250+ websites built. I specialize in custom Shopify Liquid themes, high-converting e-commerce storefronts, and full-stack web applications using React.js, Next.js, Node.js, Express, and MongoDB. Several e-commerce stores I developed are actively operating in the market and generating 1,000+ sales. I am also continuously learning and adapting to AI-powered applications, AI agents, and intelligent automation.",
+        "I am MD. Shahriar Ratul, a Shopify & MERN Stack Developer with over 2+ years of professional experience and 250+ websites built. I specialize in developing high-converting eCommerce storefronts and building scalable, end-to-end web applications.\n\nThrough my work at Softvence Agency (Betopia Group) and client projects, I engineer bespoke Shopify themes (stores generating 1,000+ sales), alongside full-stack systems using React.js, Next.js, Node.js, Express, and MongoDB. I focus on clean code, practical problem-solving, and integrating modern AI workflows to deliver fast, reliable digital products.",
       profileImage: "",
+      profileImagePublicId: "",
       location: "Dhaka, Bangladesh",
       email: "shahriarratul84@gmail.com",
       phone: "",
@@ -128,15 +126,34 @@ async function runSeed() {
         testimonials: true,
         contact: true,
       },
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-    console.log("✅ Website settings seeded");
+    };
 
-    // 3. Projects
-    console.log("🚀 Seeding Projects...");
+    const existingSettings = await settingsCollection.findOne({});
+    if (!existingSettings) {
+      await settingsCollection.insertOne({
+        ...defaultSettings,
+        createdAt: now,
+        updatedAt: now,
+      });
+      console.log("✅ Website settings inserted");
+    } else {
+      const backfill = {};
+      for (const [k, v] of Object.entries(defaultSettings)) {
+        if (existingSettings[k] === undefined || existingSettings[k] === null) {
+          backfill[k] = v;
+        }
+      }
+      if (Object.keys(backfill).length > 0) {
+        await settingsCollection.updateOne({ _id: existingSettings._id }, { $set: backfill });
+        console.log(`✅ Backfilled missing website settings fields: ${Object.keys(backfill).join(", ")}`);
+      } else {
+        console.log("ℹ️ Existing website settings preserved");
+      }
+    }
+
+    // 3. Projects (match by slug or title; never delete or overwrite existing)
+    console.log("🚀 Checking Projects...");
     const projectsCollection = db.collection("projects");
-    await projectsCollection.deleteMany({});
     const initialProjects = [
       {
         title: "SRR Bazar",
@@ -148,14 +165,13 @@ async function runSeed() {
         category: "Next.js Applications",
         technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "MongoDB", "REST APIs"],
         coverImage: "",
+        coverImagePublicId: "",
         screenshots: [],
         liveDemoUrl: "",
         githubUrl: "https://github.com/Ratul01921",
         isFeatured: true,
         displayOrder: 1,
         isPublished: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         title: "Zhexudai Shopify Store",
@@ -167,14 +183,13 @@ async function runSeed() {
         category: "Shopify Development",
         technologies: ["Shopify Liquid", "Online Store 2.0", "Theme Customization", "Metafields", "CSV Data Migration"],
         coverImage: "",
+        coverImagePublicId: "",
         screenshots: [],
         liveDemoUrl: "",
         githubUrl: "",
         isFeatured: true,
         displayOrder: 2,
         isPublished: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         title: "Visa Navigator",
@@ -186,14 +201,13 @@ async function runSeed() {
         category: "MERN Stack",
         technologies: ["React.js", "Node.js", "Express.js", "MongoDB Atlas", "Firebase Auth", "Tailwind CSS"],
         coverImage: "",
+        coverImagePublicId: "",
         screenshots: [],
         liveDemoUrl: "",
         githubUrl: "https://github.com/Ratul01921",
         isFeatured: true,
         displayOrder: 3,
         isPublished: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         title: "Historical Artifacts Tracker",
@@ -205,25 +219,34 @@ async function runSeed() {
         category: "MERN Stack",
         technologies: ["React.js", "Node.js", "Express.js", "MongoDB", "Firebase Auth", "REST APIs"],
         coverImage: "",
+        coverImagePublicId: "",
         screenshots: [],
         liveDemoUrl: "",
         githubUrl: "https://github.com/Ratul01921",
         isFeatured: true,
         displayOrder: 4,
         isPublished: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
     ];
-    await projectsCollection.insertMany(initialProjects);
-    console.log(`✅ ${initialProjects.length} projects seeded`);
+    let projInserted = 0;
+    for (const proj of initialProjects) {
+      const exists = await projectsCollection.findOne({
+        $or: [
+          { slug: proj.slug },
+          { title: { $regex: new RegExp(`^${escapeRegex(proj.title)}$`, "i") } },
+        ],
+      });
+      if (!exists) {
+        await projectsCollection.insertOne({ ...proj, createdAt: now, updatedAt: now });
+        projInserted += 1;
+      }
+    }
+    console.log(`✅ Projects checked (${projInserted} inserted, ${initialProjects.length - projInserted} preserved)`);
 
-    // 4. Skills
-    console.log("⚡ Seeding Skills...");
+    // 4. Skills (match by name + category; never delete or overwrite existing)
+    console.log("⚡ Checking Skills...");
     const skillsCollection = db.collection("skills");
-    await skillsCollection.deleteMany({});
     const initialSkills = [
-      // Frontend Development
       { name: "React.js", category: "Frontend Development", icon: "Code2", proficiencyLevel: "Advanced", displayOrder: 1, isEnabled: true },
       { name: "Next.js", category: "Frontend Development", icon: "Layers", proficiencyLevel: "Advanced", displayOrder: 2, isEnabled: true },
       { name: "TypeScript", category: "Frontend Development", icon: "FileCode", proficiencyLevel: "Proficient", displayOrder: 3, isEnabled: true },
@@ -237,7 +260,6 @@ async function runSeed() {
       { name: "Framer Motion", category: "Frontend Development", icon: "Sparkles", proficiencyLevel: "Advanced", displayOrder: 11, isEnabled: true },
       { name: "Responsive Web Design", category: "Frontend Development", icon: "Smartphone", proficiencyLevel: "Advanced", displayOrder: 12, isEnabled: true },
 
-      // Backend Development
       { name: "Node.js", category: "Backend Development", icon: "Server", proficiencyLevel: "Proficient", displayOrder: 1, isEnabled: true },
       { name: "Express.js", category: "Backend Development", icon: "Cpu", proficiencyLevel: "Proficient", displayOrder: 2, isEnabled: true },
       { name: "REST API Development", category: "Backend Development", icon: "Network", proficiencyLevel: "Advanced", displayOrder: 3, isEnabled: true },
@@ -246,7 +268,6 @@ async function runSeed() {
       { name: "API Integration", category: "Backend Development", icon: "Webhook", proficiencyLevel: "Advanced", displayOrder: 6, isEnabled: true },
       { name: "Server-side Development", category: "Backend Development", icon: "Terminal", proficiencyLevel: "Proficient", displayOrder: 7, isEnabled: true },
 
-      // Database Systems
       { name: "MongoDB", category: "Database", icon: "Database", proficiencyLevel: "Proficient", displayOrder: 1, isEnabled: true },
       { name: "MongoDB Atlas", category: "Database", icon: "Cloud", proficiencyLevel: "Proficient", displayOrder: 2, isEnabled: true },
       { name: "Mongoose", category: "Database", icon: "Table", proficiencyLevel: "Proficient", displayOrder: 3, isEnabled: true },
@@ -254,7 +275,6 @@ async function runSeed() {
       { name: "Firebase Authentication", category: "Database", icon: "Flame", proficiencyLevel: "Proficient", displayOrder: 5, isEnabled: true },
       { name: "Database Integration", category: "Database", icon: "Share2", proficiencyLevel: "Proficient", displayOrder: 6, isEnabled: true },
 
-      // Shopify Storefront Engineering
       { name: "Shopify Liquid", category: "Shopify Development", icon: "ShoppingBag", proficiencyLevel: "Advanced", displayOrder: 1, isEnabled: true },
       { name: "Custom Theme Development", category: "Shopify Development", icon: "Brush", proficiencyLevel: "Advanced", displayOrder: 2, isEnabled: true },
       { name: "Theme Architecture", category: "Shopify Development", icon: "Layers", proficiencyLevel: "Advanced", displayOrder: 3, isEnabled: true },
@@ -266,7 +286,6 @@ async function runSeed() {
       { name: "Theme Performance Optimization", category: "Shopify Development", icon: "Zap", proficiencyLevel: "Advanced", displayOrder: 9, isEnabled: true },
       { name: "Shopify CLI", category: "Shopify Development", icon: "Terminal", proficiencyLevel: "Proficient", displayOrder: 10, isEnabled: true },
 
-      // Tools & Technologies
       { name: "Git & GitHub", category: "Tools & Technologies", icon: "GitBranch", proficiencyLevel: "Advanced", displayOrder: 1, isEnabled: true },
       { name: "VS Code", category: "Tools & Technologies", icon: "Terminal", proficiencyLevel: "Advanced", displayOrder: 2, isEnabled: true },
       { name: "Vercel", category: "Tools & Technologies", icon: "CloudUpload", proficiencyLevel: "Proficient", displayOrder: 3, isEnabled: true },
@@ -276,20 +295,27 @@ async function runSeed() {
       { name: "Figma", category: "Tools & Technologies", icon: "Figma", proficiencyLevel: "Proficient", displayOrder: 7, isEnabled: true },
       { name: "Chrome DevTools", category: "Tools & Technologies", icon: "Inspect", proficiencyLevel: "Advanced", displayOrder: 8, isEnabled: true },
 
-      // AI & Modern Workflows
       { name: "AI Agent Workflows", category: "AI & Automation", icon: "Bot", proficiencyLevel: "Evolving / Active Learner", displayOrder: 1, isEnabled: true },
       { name: "AI API Integrations", category: "AI & Automation", icon: "Sparkles", proficiencyLevel: "Evolving / Active Learner", displayOrder: 2, isEnabled: true },
       { name: "Workflow Automation", category: "AI & Automation", icon: "Workflow", proficiencyLevel: "Active Exploration", displayOrder: 3, isEnabled: true },
       { name: "AI-Assisted Development", category: "AI & Automation", icon: "Wand2", proficiencyLevel: "Daily Practice", displayOrder: 4, isEnabled: true },
-    ].map((s) => ({ ...s, createdAt: new Date(), updatedAt: new Date() }));
-
-    await skillsCollection.insertMany(initialSkills);
-    console.log(`✅ ${initialSkills.length} skills seeded`);
+    ];
+    let skillInserted = 0;
+    for (const s of initialSkills) {
+      const exists = await skillsCollection.findOne({
+        name: { $regex: new RegExp(`^${escapeRegex(s.name)}$`, "i") },
+        category: s.category,
+      });
+      if (!exists) {
+        await skillsCollection.insertOne({ ...s, createdAt: now, updatedAt: now });
+        skillInserted += 1;
+      }
+    }
+    console.log(`✅ Skills checked (${skillInserted} inserted, ${initialSkills.length - skillInserted} preserved)`);
 
     // 5. Experience
-    console.log("💼 Seeding Experience...");
+    console.log("💼 Checking Experience...");
     const experienceCollection = db.collection("experiences");
-    await experienceCollection.deleteMany({});
     const initialExperience = [
       {
         title: "Front End Developer",
@@ -309,17 +335,24 @@ async function runSeed() {
         ],
         technologies: ["Shopify Liquid", "Online Store 2.0", "JavaScript", "HTML5", "CSS3", "Metafields", "Git"],
         displayOrder: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
     ];
-    await experienceCollection.insertMany(initialExperience);
-    console.log(`✅ ${initialExperience.length} experience records seeded`);
+    let expInserted = 0;
+    for (const exp of initialExperience) {
+      const exists = await experienceCollection.findOne({
+        title: { $regex: new RegExp(`^${escapeRegex(exp.title)}$`, "i") },
+        company: { $regex: new RegExp(`^${escapeRegex(exp.company)}$`, "i") },
+      });
+      if (!exists) {
+        await experienceCollection.insertOne({ ...exp, createdAt: now, updatedAt: now });
+        expInserted += 1;
+      }
+    }
+    console.log(`✅ Experience checked (${expInserted} inserted, ${initialExperience.length - expInserted} preserved)`);
 
     // 6. Education
-    console.log("🎓 Seeding Education...");
+    console.log("🎓 Checking Education...");
     const educationCollection = db.collection("educations");
-    await educationCollection.deleteMany({});
     const initialEducation = [
       {
         degree: "Bachelor of Science (BSc) in Computer Science & Engineering",
@@ -332,8 +365,6 @@ async function runSeed() {
         description:
           "Focusing on core computer science subjects, algorithms, software engineering principles, and distributed systems.",
         displayOrder: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         degree: "Diploma in Computer Science & Technology",
@@ -346,17 +377,24 @@ async function runSeed() {
         description:
           "Completed comprehensive technical diploma in computer science with a focus on web development, database management, and programming foundations.",
         displayOrder: 2,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
     ];
-    await educationCollection.insertMany(initialEducation);
-    console.log(`✅ ${initialEducation.length} education records seeded`);
+    let eduInserted = 0;
+    for (const edu of initialEducation) {
+      const exists = await educationCollection.findOne({
+        degree: { $regex: new RegExp(`^${escapeRegex(edu.degree)}$`, "i") },
+        institution: { $regex: new RegExp(`^${escapeRegex(edu.institution)}$`, "i") },
+      });
+      if (!exists) {
+        await educationCollection.insertOne({ ...edu, createdAt: now, updatedAt: now });
+        eduInserted += 1;
+      }
+    }
+    console.log(`✅ Education checked (${eduInserted} inserted, ${initialEducation.length - eduInserted} preserved)`);
 
     // 7. Services
-    console.log("🛠️ Seeding Services...");
+    console.log("🛠️ Checking Services...");
     const servicesCollection = db.collection("services");
-    await servicesCollection.deleteMany({});
     const initialServices = [
       {
         title: "Shopify Store Development",
@@ -412,14 +450,22 @@ async function runSeed() {
         displayOrder: 6,
         isPublished: true,
       },
-    ].map((s) => ({ ...s, createdAt: new Date(), updatedAt: new Date() }));
-    await servicesCollection.insertMany(initialServices);
-    console.log(`✅ ${initialServices.length} services seeded`);
+    ];
+    let srvInserted = 0;
+    for (const srv of initialServices) {
+      const exists = await servicesCollection.findOne({
+        title: { $regex: new RegExp(`^${escapeRegex(srv.title)}$`, "i") },
+      });
+      if (!exists) {
+        await servicesCollection.insertOne({ ...srv, createdAt: now, updatedAt: now });
+        srvInserted += 1;
+      }
+    }
+    console.log(`✅ Services checked (${srvInserted} inserted, ${initialServices.length - srvInserted} preserved)`);
 
     // 8. AI Journey
-    console.log("🤖 Seeding AI Journey...");
+    console.log("🤖 Checking AI Journey...");
     const aiJourneyCollection = db.collection("aijourneys");
-    await aiJourneyCollection.deleteMany({});
     const initialAIJourney = [
       {
         title: "Exploring AI API Integrations in Modern Web Apps",
@@ -428,12 +474,11 @@ async function runSeed() {
         category: "API Integrations",
         technologies: ["Next.js", "OpenAI API", "Gemini API", "TypeScript"],
         imageUrl: "",
+        imagePublicId: "",
         externalLink: "https://github.com/Ratul01921",
         date: "2026 - Ongoing",
         isPublished: true,
         displayOrder: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         title: "AI Agent Workflows & Developer Productivity",
@@ -442,12 +487,11 @@ async function runSeed() {
         category: "AI Agent Workflows",
         technologies: ["AI Agents", "Automations", "CLI Tooling", "Workflow Scripts"],
         imageUrl: "",
+        imagePublicId: "",
         externalLink: "https://github.com/Ratul01921",
         date: "2026 - Active",
         isPublished: true,
         displayOrder: 2,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
       {
         title: "Intelligent Automation for E-Commerce Data",
@@ -456,18 +500,34 @@ async function runSeed() {
         category: "Intelligent Automation",
         technologies: ["Shopify Liquid", "Node.js", "CSV Pipelines", "AI Workflows"],
         imageUrl: "",
+        imagePublicId: "",
         externalLink: "",
         date: "2025 - 2026",
         isPublished: true,
         displayOrder: 3,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       },
     ];
-    await aiJourneyCollection.insertMany(initialAIJourney);
-    console.log(`✅ ${initialAIJourney.length} AI Journey entries seeded`);
+    let aiInserted = 0;
+    for (const ai of initialAIJourney) {
+      const exists = await aiJourneyCollection.findOne({
+        title: { $regex: new RegExp(`^${escapeRegex(ai.title)}$`, "i") },
+      });
+      if (!exists) {
+        await aiJourneyCollection.insertOne({ ...ai, createdAt: now, updatedAt: now });
+        aiInserted += 1;
+      }
+    }
+    console.log(`✅ AI Journey checked (${aiInserted} inserted, ${initialAIJourney.length - aiInserted} preserved)`);
 
-    console.log("🎉 Database seeding completed successfully!");
+    // Record migration completion marker so deleted defaults aren't re-inserted automatically
+    await db.collection("migrations").updateOne(
+      { key: "portfolio_defaults_v1" },
+      { $set: { key: "portfolio_defaults_v1", completedAt: now } },
+      { upsert: true }
+    );
+
+    console.log("🎉 Non-destructive migration / seed completed successfully!");
+    await mongoose.disconnect();
     process.exit(0);
   } catch (error) {
     console.error("❌ Seed error:", error.message);

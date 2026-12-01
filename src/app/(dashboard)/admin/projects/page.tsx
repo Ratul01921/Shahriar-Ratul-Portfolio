@@ -428,19 +428,36 @@ export default function ProjectsAdminPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
-              Short Description (Card Teaser)
-            </label>
-            <input
-              type="text"
-              value={formData.shortDescription || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, shortDescription: e.target.value })
-              }
-              placeholder="A brief 1-sentence summary of the project."
-              className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                Short Description (Card Teaser)
+              </label>
+              <input
+                type="text"
+                value={formData.shortDescription || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, shortDescription: e.target.value })
+                }
+                placeholder="A brief 1-sentence summary of the project."
+                className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                URL Slug (Optional, auto-generated if blank)
+              </label>
+              <input
+                type="text"
+                value={formData.slug || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, slug: e.target.value })
+                }
+                placeholder="e.g. srr-bazar"
+                className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400 font-mono"
+              />
+            </div>
           </div>
 
           <div>
@@ -486,7 +503,7 @@ export default function ProjectsAdminPage() {
             }
             folder="projects"
             placeholder="https://... or upload screenshot"
-            helperText="Supports PNG, JPG, WebP, SVG up to 5MB. Cloudinary cloud storage."
+            helperText="Supports PNG, JPG, WebP, SVG up to 4MB. Cloudinary cloud storage."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

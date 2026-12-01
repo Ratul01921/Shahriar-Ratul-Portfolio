@@ -6,8 +6,8 @@ import {
   Mail,
   Send,
   MapPin,
+  Phone,
   Clock,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -32,6 +32,7 @@ export default function ContactSection({ settings }: ContactSectionProps) {
   const [error, setError] = useState<string | null>(null);
 
   const contactEmail = settings?.email || "shahriarratul84@gmail.com";
+  const phone = settings?.phone?.trim() || "";
   const location = settings?.location || "Dhaka, Bangladesh";
   const githubUrl = settings?.githubUrl || "https://github.com/Ratul01921";
   const linkedinUrl = settings?.linkedinUrl || "https://bd.linkedin.com/in/shahriarratul";
@@ -63,8 +64,11 @@ export default function ContactSection({ settings }: ContactSectionProps) {
       setEmail("");
       setSubject("");
       setMessage("");
-    } catch (err: any) {
-      const errMsg = err.message || "Failed to send message. Please try again or email me directly.";
+    } catch (err: unknown) {
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : "Failed to send message. Please try again or email me directly.";
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -143,6 +147,23 @@ export default function ContactSection({ settings }: ContactSectionProps) {
                     </p>
                   </div>
                 </div>
+
+                {phone && (
+                  <a
+                    href={`tel:${phone}`}
+                    className="p-4 rounded-2xl bg-[#090e1c] border border-slate-800 hover:border-cyan-500/40 transition flex items-center gap-3.5 group shadow-sm"
+                  >
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500/20 group-hover:scale-105 transition">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400 font-medium">Phone / WhatsApp</p>
+                      <p className="text-sm sm:text-base font-semibold text-slate-100 group-hover:text-cyan-300 transition">
+                        {phone}
+                      </p>
+                    </div>
+                  </a>
+                )}
 
                 <div className="p-4 rounded-2xl bg-[#090e1c] border border-slate-800 flex items-center gap-3.5 shadow-sm">
                   <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400">

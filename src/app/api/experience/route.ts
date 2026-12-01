@@ -3,6 +3,7 @@ import { z } from "zod";
 import connectToDatabase from "@/lib/mongodb";
 import Experience from "@/models/Experience";
 import { getSession } from "@/lib/auth";
+import { revalidatePortfolio } from "@/lib/apiUtils";
 
 const experienceSchema = z.object({
   title: z.string().min(1, "Job title is required"),
@@ -19,10 +20,13 @@ const experienceSchema = z.object({
 
 export async function GET() {
   try {
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: true, experiences: [], offline: true });
+    }
     const experiences = await Experience.find().sort({ displayOrder: 1, createdAt: -1 }).lean();
     return NextResponse.json({ success: true, experiences });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ success: false, message: "Failed to fetch experience" }, { status: 500 });
   }
 }
@@ -44,8 +48,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: false, message: "Database unavailable" }, { status: 503 });
+    }
+
     const experience = await Experience.create(validation.data);
+    revalidatePortfolio();
+
     return NextResponse.json({ success: true, experience }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json(
@@ -54,4 +64,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

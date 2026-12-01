@@ -3,6 +3,7 @@ import { z } from "zod";
 import connectToDatabase from "@/lib/mongodb";
 import Service from "@/models/Service";
 import { getSession } from "@/lib/auth";
+import { revalidatePortfolio } from "@/lib/apiUtils";
 
 const serviceSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -16,18 +17,30 @@ const serviceSchema = z.object({
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const isAdmin = searchParams.get("admin") === "true";
+    const wantsAdmin = searchParams.get("admin") === "true";
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: true, services: [], offline: true });
+    }
 
-    const query: any = {};
+    let isAdmin = false;
+    if (wantsAdmin) {
+      const session = await getSession();
+      if (!session) {
+        return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      }
+      isAdmin = true;
+    }
+
+    const query: Record<string, unknown> = {};
     if (!isAdmin) {
       query.isPublished = true;
     }
 
     const services = await Service.find(query).sort({ displayOrder: 1, createdAt: 1 }).lean();
     return NextResponse.json({ success: true, services });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ success: false, message: "Failed to fetch services" }, { status: 500 });
   }
 }
@@ -49,8 +62,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
+    const db = await connectToDatabase();
+    if (!db) {
+      return NextResponse.json({ success: false, message: "Database unavailable" }, { status: 503 });
+    }
+
     const service = await Service.create(validation.data);
+    revalidatePortfolio();
+
     return NextResponse.json({ success: true, service }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json(
@@ -59,4 +78,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

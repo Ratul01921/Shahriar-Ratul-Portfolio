@@ -8,26 +8,42 @@ import Service from "@/models/Service";
 import Testimonial from "@/models/Testimonial";
 import ContactMessage from "@/models/ContactMessage";
 import AIJourney from "@/models/AIJourney";
+import { getSession } from "@/lib/auth";
+import {
+  DEFAULT_AI_JOURNEY,
+  DEFAULT_EDUCATIONS,
+  DEFAULT_EXPERIENCES,
+  DEFAULT_PROJECTS,
+  DEFAULT_SERVICES,
+  DEFAULT_SKILLS,
+} from "@/lib/defaultData";
 
 export async function GET() {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
     const db = await connectToDatabase();
     if (!db) {
       return NextResponse.json({
         success: true,
+        offline: true,
         stats: {
-          projectsCount: 4,
-          skillsCount: 28,
-          experienceCount: 1,
-          educationCount: 2,
-          servicesCount: 6,
+          projectsCount: DEFAULT_PROJECTS.length,
+          skillsCount: DEFAULT_SKILLS.length,
+          experienceCount: DEFAULT_EXPERIENCES.length,
+          educationCount: DEFAULT_EDUCATIONS.length,
+          servicesCount: DEFAULT_SERVICES.length,
           testimonialsCount: 0,
-          aiJourneyCount: 3,
+          aiJourneyCount: DEFAULT_AI_JOURNEY.length,
           unreadMessagesCount: 0,
           totalMessagesCount: 0,
         },
         recentMessages: [],
         recentProjects: [],
+        categoryDistribution: [],
       });
     }
 
@@ -84,4 +100,3 @@ export async function GET() {
     );
   }
 }
-
