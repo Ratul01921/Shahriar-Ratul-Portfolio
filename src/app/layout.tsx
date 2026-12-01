@@ -63,6 +63,9 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/",
     },
+    verification: {
+      google: "AI3T0re1jL66rGfaj93JoRfiKtqmoNsTt4Vie4ZC-Ys",
+    },
     robots: {
       index: true,
       follow: true,
