@@ -61,6 +61,16 @@ const ProjectSchema = new Schema<IProject>(
       trim: true,
       default: "",
     },
+    clientRepoUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    serverRepoUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     isFeatured: {
       type: Boolean,
       default: false,

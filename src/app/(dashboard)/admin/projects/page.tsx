@@ -13,10 +13,12 @@ import {
   Search,
   Filter,
   Loader2,
+  Upload,
 } from "lucide-react";
 import { GithubIcon } from "@/components/shared/Icons";
 import { toast } from "sonner";
 import Modal from "@/components/admin/Modal";
+import BulkImportProjectsModal from "@/components/admin/BulkImportProjectsModal";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { IProject, ProjectCategory } from "@/types";
@@ -53,6 +55,7 @@ export default function ProjectsAdminPage() {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<Partial<IProject>>(emptyProject);
   const [techString, setTechString] = useState("");
@@ -184,13 +187,24 @@ export default function ProjectsAdminPage() {
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Project</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setIsImportModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0c1222] hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/40 text-slate-200 hover:text-white font-medium text-xs transition cursor-pointer"
+          >
+            <Upload className="w-4 h-4 text-cyan-400" />
+            <span>Import Projects</span>
+          </button>
+
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add New Project</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -400,7 +414,7 @@ export default function ProjectsAdminPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
-                placeholder="e.g. SRR Bazar or Zhexudai Shopify Store"
+                placeholder="e.g. SRR Bazar or Visa Navigator"
                 className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
               />
             </div>
@@ -536,6 +550,38 @@ export default function ProjectsAdminPage() {
                 className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
               />
             </div>
+
+            <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                  Client Repository URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.clientRepoUrl || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, clientRepoUrl: e.target.value })
+                  }
+                  placeholder="https://github.com/Ratul01921/...-client"
+                  className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                  Server Repository URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.serverRepoUrl || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, serverRepoUrl: e.target.value })
+                  }
+                  placeholder="https://github.com/Ratul01921/...-server"
+                  className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
@@ -612,6 +658,14 @@ export default function ProjectsAdminPage() {
           </div>
         </form>
       </Modal>
+
+      {/* Bulk Import Projects Modal */}
+      <BulkImportProjectsModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        existingProjects={projects}
+        onImported={fetchProjects}
+      />
 
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog

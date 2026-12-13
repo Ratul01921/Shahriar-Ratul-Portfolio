@@ -19,7 +19,7 @@ const EducationSchema = new Schema<IEducation>(
     },
     startYear: {
       type: String,
-      required: [true, "Start year is required"],
+      default: "",
     },
     endYear: {
       type: String,

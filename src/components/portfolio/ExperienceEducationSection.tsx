@@ -174,10 +174,12 @@ export default function ExperienceEducationSection({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-300 font-medium">
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="w-4 h-4 text-slate-400" />
-                        <span>{edu.startYear} &mdash; {edu.isCurrentlyStudying ? "Present" : edu.endYear}</span>
-                      </div>
+                      {(edu.startYear || edu.endYear) && (
+                        <div className="flex items-center gap-1.5">
+                          <Calendar className="w-4 h-4 text-slate-400" />
+                          <span>{edu.startYear} &mdash; {edu.isCurrentlyStudying ? "Present" : edu.endYear}</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-slate-400" />
                         <span>{edu.location}</span>

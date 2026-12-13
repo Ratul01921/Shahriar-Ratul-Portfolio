@@ -23,6 +23,8 @@ const projectSchema = z.object({
   screenshots: z.array(z.string()).optional().default([]),
   liveDemoUrl: z.string().optional().default(""),
   githubUrl: z.string().optional().default(""),
+  clientRepoUrl: z.string().optional().default(""),
+  serverRepoUrl: z.string().optional().default(""),
   isFeatured: z.boolean().default(false),
   displayOrder: z.number().default(0),
   isPublished: z.boolean().default(true),

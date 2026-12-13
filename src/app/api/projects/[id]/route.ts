@@ -25,6 +25,8 @@ const projectUpdateSchema = z.object({
   screenshots: z.array(z.string()).optional(),
   liveDemoUrl: z.string().optional(),
   githubUrl: z.string().optional(),
+  clientRepoUrl: z.string().optional(),
+  serverRepoUrl: z.string().optional(),
   isFeatured: z.boolean().optional(),
   displayOrder: z.number().optional(),
   isPublished: z.boolean().optional(),

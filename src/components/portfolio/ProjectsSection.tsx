@@ -219,7 +219,31 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                         </a>
                       )}
 
-                      {project.githubUrl && (
+                      {project.clientRepoUrl && (
+                        <a
+                          href={project.clientRepoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition"
+                        >
+                          <GithubIcon className="w-3.5 h-3.5" />
+                          <span>Client</span>
+                        </a>
+                      )}
+
+                      {project.serverRepoUrl && (
+                        <a
+                          href={project.serverRepoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition"
+                        >
+                          <GithubIcon className="w-3.5 h-3.5" />
+                          <span>Server</span>
+                        </a>
+                      )}
+
+                      {!project.clientRepoUrl && !project.serverRepoUrl && project.githubUrl && (
                         <a
                           href={project.githubUrl}
                           target="_blank"
@@ -344,7 +368,31 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                     </a>
                   )}
 
-                  {modalProject.githubUrl && (
+                  {modalProject.clientRepoUrl && (
+                    <a
+                      href={modalProject.clientRepoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 border border-slate-700 transition cursor-pointer"
+                    >
+                      <GithubIcon className="w-4 h-4" />
+                      <span>Client Repo</span>
+                    </a>
+                  )}
+
+                  {modalProject.serverRepoUrl && (
+                    <a
+                      href={modalProject.serverRepoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 border border-slate-700 transition cursor-pointer"
+                    >
+                      <GithubIcon className="w-4 h-4" />
+                      <span>Server Repo</span>
+                    </a>
+                  )}
+
+                  {!modalProject.clientRepoUrl && !modalProject.serverRepoUrl && modalProject.githubUrl && (
                     <a
                       href={modalProject.githubUrl}
                       target="_blank"

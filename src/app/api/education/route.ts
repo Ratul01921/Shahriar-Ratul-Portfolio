@@ -9,7 +9,7 @@ const educationSchema = z.object({
   degree: z.string().min(1, "Degree is required"),
   institution: z.string().min(1, "Institution is required"),
   location: z.string().optional().default("Bangladesh"),
-  startYear: z.string().min(1, "Start year is required"),
+  startYear: z.string().optional().default(""),
   endYear: z.string().optional().default(""),
   isCurrentlyStudying: z.boolean().default(false),
   result: z.string().optional().default(""),

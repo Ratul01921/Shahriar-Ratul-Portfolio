@@ -69,7 +69,7 @@ export default function Footer({ settings }: FooterProps) {
 
         {/* Bottom Bar: Copyright & Socials */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
+          <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} MD. Shahriar Ratul. All rights reserved.
           </p>
 

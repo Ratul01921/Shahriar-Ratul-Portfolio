@@ -283,11 +283,10 @@ export default function EducationAdminPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
-                Start Year *
+                Start Year
               </label>
               <input
                 type="text"
-                required
                 value={formData.startYear || ""}
                 onChange={(e) => setFormData({ ...formData, startYear: e.target.value })}
                 placeholder="2024"

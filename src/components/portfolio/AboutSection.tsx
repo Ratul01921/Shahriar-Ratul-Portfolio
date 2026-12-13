@@ -31,7 +31,7 @@ export default function AboutSection({ settings }: AboutSectionProps) {
   const stats = [
     {
       label: "Professional Experience",
-      value: "2+ Years",
+      value: "1+ Year",
       icon: Award,
       color: "text-cyan-400",
       bg: "bg-cyan-500/10",
@@ -46,8 +46,8 @@ export default function AboutSection({ settings }: AboutSectionProps) {
       border: "border-blue-500/20",
     },
     {
-      label: "Live Store Sales",
-      value: "1,000+",
+      label: "Core Stack",
+      value: "Shopify & MERN",
       icon: ShoppingBag,
       color: "text-emerald-400",
       bg: "bg-emerald-500/10",
@@ -165,10 +165,10 @@ export default function AboutSection({ settings }: AboutSectionProps) {
               ) : (
                 <>
                   <p>
-                    I am <strong className="text-white font-semibold">MD. Shahriar Ratul</strong>, a <span className="text-cyan-300 font-medium">Shopify &amp; MERN Stack Developer</span> with over <strong className="text-white font-semibold">2+ years of professional experience</strong> and <span className="text-cyan-300 font-semibold">250+ websites built</span>. I specialize in developing high-converting eCommerce storefronts and building scalable, end-to-end web applications.
+                    I am <strong className="text-white font-semibold">MD. Shahriar Ratul</strong>, a <span className="text-cyan-300 font-medium">Shopify &amp; MERN Stack Developer</span> with <strong className="text-white font-semibold">1+ year of professional experience</strong> and <span className="text-cyan-300 font-semibold">250+ websites built</span>. I specialize in developing responsive eCommerce storefronts and scalable, end-to-end web applications.
                   </p>
                   <p>
-                    Through my work at <strong className="text-white font-medium">Softvence Agency (Betopia Group)</strong> and client projects, I engineer bespoke Shopify themes (stores generating <span className="text-emerald-300 font-semibold">1,000+ sales</span>), alongside full-stack systems using <strong className="text-white font-medium">React.js, Next.js, Node.js, Express, and MongoDB</strong>. I focus on clean code, practical problem-solving, and integrating modern AI workflows to deliver fast, reliable digital products.
+                    Through my work at <strong className="text-white font-medium">Softvence Agency (Betopia Group)</strong> and client projects, I build custom Shopify themes with Liquid and Online Store 2.0 alongside full-stack systems using <strong className="text-white font-medium">React.js, Next.js, Node.js, Express, and MongoDB</strong>. I focus on clean code, practical problem-solving, and integrating modern AI workflows to deliver fast, reliable digital products.
                   </p>
                 </>
               )}

@@ -29,6 +29,8 @@ export interface IProject {
   screenshots?: string[];
   liveDemoUrl?: string;
   githubUrl?: string;
+  clientRepoUrl?: string;
+  serverRepoUrl?: string;
   isFeatured: boolean;
   displayOrder: number;
   isPublished: boolean;
@@ -77,7 +79,7 @@ export interface IEducation {
   degree: string;
   institution: string;
   location?: string;
-  startYear: string;
+  startYear?: string;
   endYear?: string;
   isCurrentlyStudying: boolean;
   result?: string;
@@ -190,4 +192,3 @@ export interface SessionPayload {
   name: string;
   role: "admin";
 }
-
