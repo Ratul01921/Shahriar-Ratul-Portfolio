@@ -1,435 +1,668 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState, type ComponentType, type CSSProperties } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Code2,
-  Server,
-  Database,
-  ShoppingBag,
-  Wrench,
-  Bot,
   Cpu,
+  Layers,
+  Boxes,
+  Sliders,
+  ShoppingCart,
+  Webhook,
+  Sparkles,
+  Image as ImageIcon,
+  Orbit,
 } from "lucide-react";
 import {
   ShopifyIcon,
   ReactIcon,
   NextJsIcon,
   MongoDbIcon,
-  ExpressIcon,
   TypeScriptIcon,
   JavaScriptIcon,
   TailwindIcon,
   NodeIcon,
   GitIcon,
-  FirebaseIcon,
-  ReduxIcon,
-  FigmaIcon,
 } from "@/components/shared/Icons";
-import { ISkill, SkillCategory } from "@/types";
+import { ISkill } from "@/types";
 
 interface SkillsSectionProps {
   skills: ISkill[];
 }
 
-import type { ComponentType } from "react";
+function VercelBrandIcon({ className = "w-7 h-7" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2L22 20H2L12 2z" />
+    </svg>
+  );
+}
 
-const CATEGORY_CONFIG: Record<
-  SkillCategory,
+function ExpressBrandIcon({ className = "w-7 h-7" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 16.5V7.5H10M3.5 12H8.8M3.5 16.5H10" />
+      <path d="M13.5 7.5L20.5 16.5M20.5 7.5L13.5 16.5" />
+    </svg>
+  );
+}
+
+interface CuratedSkillItem {
+  label: string;
+  summary: string;
+  matchNames: string[];
+  icon: ComponentType<{ className?: string }>;
+  colorClass: string;
+  glowRgba: string;
+}
+
+const CURATED_SKILLS: CuratedSkillItem[] = [
+  // Inner Ring (Core 4)
   {
-    icon: ComponentType<{ className?: string }>;
-    subtitle: string;
-    tag: string;
-    accentText: string;
-    accentIconBg: string;
-  }
-> = {
-  "Frontend Development": {
-    icon: Code2,
-    subtitle: "Interactive UI, SSR & Responsive Architecture",
-    tag: "Frontend",
-    accentText: "text-cyan-400",
-    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
+    label: "React.js",
+    summary: "Interactive component architectures, state management, and responsive client UI.",
+    matchNames: ["react.js", "react"],
+    icon: ReactIcon,
+    colorClass: "text-cyan-400",
+    glowRgba: "rgba(34, 211, 238, 0.45)",
   },
-  "Shopify Development": {
-    icon: ShoppingBag,
-    subtitle: "Custom Liquid Themes & Online Store 2.0",
-    tag: "E-Commerce",
-    accentText: "text-emerald-400",
-    accentIconBg: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400",
+  {
+    label: "Shopify Liquid",
+    summary: "Custom storefront templates, dynamic sections, and Shopify theme logic.",
+    matchNames: ["shopify liquid"],
+    icon: ShopifyIcon,
+    colorClass: "text-emerald-400",
+    glowRgba: "rgba(52, 211, 153, 0.45)",
   },
-  "Backend Development": {
-    icon: Server,
-    subtitle: "RESTful APIs, Auth & Server Engineering",
-    tag: "Backend",
-    accentText: "text-cyan-400",
-    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
+  {
+    label: "Node.js",
+    summary: "Scalable server runtime for RESTful backends, auth flows, and integrations.",
+    matchNames: ["node.js", "nodejs"],
+    icon: NodeIcon,
+    colorClass: "text-emerald-400",
+    glowRgba: "rgba(52, 211, 153, 0.45)",
   },
-  "Tools & Technologies": {
-    icon: Wrench,
-    subtitle: "Deployment, Media, Validation & Workflow",
-    tag: "Tooling",
-    accentText: "text-blue-400",
-    accentIconBg: "bg-blue-500/10 border-blue-500/25 text-blue-400",
+  {
+    label: "Next.js",
+    summary: "App Router applications, server rendering, SEO optimization, and full-stack routes.",
+    matchNames: ["next.js", "nextjs"],
+    icon: NextJsIcon,
+    colorClass: "text-white",
+    glowRgba: "rgba(226, 232, 240, 0.36)",
   },
-  Database: {
-    icon: Database,
-    subtitle: "NoSQL Modeling, Atlas & Auth Systems",
-    tag: "Data Layer",
-    accentText: "text-cyan-400",
-    accentIconBg: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400",
+  // Middle Ring (7)
+  {
+    label: "TypeScript",
+    summary: "End-to-end static typing across UI components, API contracts, and data models.",
+    matchNames: ["typescript"],
+    icon: TypeScriptIcon,
+    colorClass: "text-blue-400",
+    glowRgba: "rgba(49, 120, 198, 0.48)",
   },
-  "AI & Automation": {
-    icon: Bot,
-    subtitle: "Agent Workflows & Practical LLM Integration",
-    tag: "AI Frontier",
-    accentText: "text-blue-400",
-    accentIconBg: "bg-blue-500/10 border-blue-500/25 text-blue-400",
+  {
+    label: "Custom Theme Development",
+    summary: "Tailored Online Store 2.0 themes built for brand identity and usability.",
+    matchNames: ["custom theme development"],
+    icon: Layers,
+    colorClass: "text-emerald-300",
+    glowRgba: "rgba(52, 211, 153, 0.38)",
   },
-};
-
-// Ordered to pair balanced card heights cleanly across the 2-column grid
-const ORDERED_CATEGORIES: SkillCategory[] = [
-  "Frontend Development",
-  "Shopify Development",
-  "Backend Development",
-  "Tools & Technologies",
-  "Database",
-  "AI & Automation",
+  {
+    label: "Express.js",
+    summary: "Structured middleware, routing, authentication, and backend API services.",
+    matchNames: ["express.js", "express"],
+    icon: ExpressBrandIcon,
+    colorClass: "text-slate-200",
+    glowRgba: "rgba(226, 232, 240, 0.34)",
+  },
+  {
+    label: "MongoDB",
+    summary: "Flexible NoSQL document persistence and Atlas cloud database management.",
+    matchNames: ["mongodb"],
+    icon: MongoDbIcon,
+    colorClass: "text-green-400",
+    glowRgba: "rgba(74, 222, 128, 0.45)",
+  },
+  {
+    label: "Tailwind CSS",
+    summary: "Utility-first responsive design systems, dark UI polish, and clean styling.",
+    matchNames: ["tailwind css", "tailwindcss"],
+    icon: TailwindIcon,
+    colorClass: "text-sky-400",
+    glowRgba: "rgba(56, 189, 248, 0.45)",
+  },
+  {
+    label: "AJAX Cart",
+    summary: "Instant slide-out cart drawers, quantity updates, and smooth checkout flows.",
+    matchNames: ["ajax cart", "ajax cart functionality"],
+    icon: ShoppingCart,
+    colorClass: "text-emerald-300",
+    glowRgba: "rgba(110, 231, 183, 0.38)",
+  },
+  {
+    label: "AI Integration",
+    summary: "Practical LLM integrations and AI-assisted development and automation workflows.",
+    matchNames: ["ai integration", "ai api integrations", "ai agent workflows"],
+    icon: Sparkles,
+    colorClass: "text-cyan-300",
+    glowRgba: "rgba(96, 165, 250, 0.45)",
+  },
+  // Outer Ring (9)
+  {
+    label: "JavaScript",
+    summary: "Modern ES6+ client interactivity, DOM orchestration, and async application logic.",
+    matchNames: ["javascript", "javascript es6+"],
+    icon: JavaScriptIcon,
+    colorClass: "text-yellow-400",
+    glowRgba: "rgba(247, 223, 30, 0.4)",
+  },
+  {
+    label: "Custom Sections & Blocks",
+    summary: "Modular, merchant-configurable schema sections for flexible Shopify merchandising.",
+    matchNames: ["custom sections & blocks"],
+    icon: Boxes,
+    colorClass: "text-teal-400",
+    glowRgba: "rgba(45, 212, 191, 0.38)",
+  },
+  {
+    label: "REST API",
+    summary: "Clean JSON endpoints, request validation, and third-party API integrations.",
+    matchNames: ["rest api", "rest api development", "rest apis"],
+    icon: Webhook,
+    colorClass: "text-blue-400",
+    glowRgba: "rgba(96, 165, 250, 0.4)",
+  },
+  {
+    label: "Git & GitHub",
+    summary: "Version control, feature branching, repository synchronization, and release workflows.",
+    matchNames: ["git & github", "git"],
+    icon: GitIcon,
+    colorClass: "text-orange-400",
+    glowRgba: "rgba(251, 146, 60, 0.45)",
+  },
+  {
+    label: "Metafields & Metaobjects",
+    summary: "Structured custom product and storefront data models inside Shopify admin.",
+    matchNames: ["metafields & metaobjects"],
+    icon: Sliders,
+    colorClass: "text-emerald-400",
+    glowRgba: "rgba(52, 211, 153, 0.38)",
+  },
+  {
+    label: "Mongoose",
+    summary: "Typed MongoDB schemas, validation rules, indexing, and clean query modeling.",
+    matchNames: ["mongoose"],
+    icon: MongoDbIcon,
+    colorClass: "text-emerald-400",
+    glowRgba: "rgba(52, 211, 153, 0.4)",
+  },
+  {
+    label: "Shopify CLI",
+    summary: "Local theme development, hot reload previews, and storefront deployment workflows.",
+    matchNames: ["shopify cli"],
+    icon: ShopifyIcon,
+    colorClass: "text-green-400",
+    glowRgba: "rgba(74, 222, 128, 0.42)",
+  },
+  {
+    label: "Cloudinary",
+    summary: "Optimized media storage, dynamic image delivery, and CDN asset management.",
+    matchNames: ["cloudinary"],
+    icon: ImageIcon,
+    colorClass: "text-sky-400",
+    glowRgba: "rgba(56, 189, 248, 0.42)",
+  },
+  {
+    label: "Vercel",
+    summary: "Production deployments, edge caching, environment configuration, and CI previews.",
+    matchNames: ["vercel"],
+    icon: VercelBrandIcon,
+    colorClass: "text-white",
+    glowRgba: "rgba(226, 232, 240, 0.36)",
+  },
 ];
 
-// Balanced 8 Core Pillars Showcase with Authentic Brand Icons
-const CORE_PILLARS = [
-  { name: "React.js", role: "Modern Frontend", icon: ReactIcon, color: "text-cyan-400", glow: "hover:border-cyan-500/50" },
-  { name: "Next.js", role: "Full-Stack Web", icon: NextJsIcon, color: "text-white", glow: "hover:border-slate-500/50" },
-  { name: "Node.js", role: "Backend Runtime", icon: NodeIcon, color: "text-emerald-400", glow: "hover:border-emerald-500/50" },
-  { name: "Express.js", role: "RESTful APIs", icon: ExpressIcon, color: "text-slate-300", glow: "hover:border-slate-400/50" },
-  { name: "MongoDB", role: "Database Systems", icon: MongoDbIcon, color: "text-green-400", glow: "hover:border-green-500/50" },
-  { name: "Shopify Liquid", role: "Custom Storefronts", icon: ShopifyIcon, color: "text-emerald-400", glow: "hover:border-emerald-500/50" },
-  { name: "TypeScript", role: "Type-Safe Code", icon: TypeScriptIcon, color: "text-blue-400", glow: "hover:border-blue-500/50" },
-  { name: "Tailwind CSS", role: "Responsive UI", icon: TailwindIcon, color: "text-cyan-400", glow: "hover:border-cyan-500/50" },
+const AMBIENT_PARTICLES = [
+  { left: "8%", top: "20%", size: 4, duration: 5.2, delay: 0, color: "bg-cyan-400/55" },
+  { left: "18%", top: "78%", size: 3, duration: 6.0, delay: 0.4, color: "bg-blue-400/50" },
+  { left: "46%", top: "14%", size: 3, duration: 4.8, delay: 0.7, color: "bg-cyan-300/45" },
+  { left: "66%", top: "16%", size: 3, duration: 6.2, delay: 0.9, color: "bg-cyan-400/50" },
+  { left: "78%", top: "82%", size: 4, duration: 5.0, delay: 0.5, color: "bg-blue-400/45" },
+  { left: "90%", top: "28%", size: 3, duration: 5.6, delay: 0.8, color: "bg-cyan-300/50" },
+  { left: "93%", top: "72%", size: 4, duration: 4.9, delay: 0.2, color: "bg-sky-400/50" },
 ];
 
-// MERN & Full-Stack Capabilities
-const MERN_CAPABILITIES = [
-  { title: "React & Next.js Architecture", desc: "Component-driven interfaces, App Router, SSR/SSG, and optimized state management." },
-  { title: "Node & Express REST APIs", desc: "Scalable backend routing, JWT authentication, middleware pipelines, and error handling." },
-  { title: "MongoDB Atlas & Mongoose", desc: "Schema design, relational population, aggregation pipelines, and indexing." },
-  { title: "Full-Stack Security & Auth", desc: "Bcrypt password hashing, secure HTTP-only cookies, role-based authorization." },
-];
-
-// Advanced Shopify Capabilities
-const SHOPIFY_CAPABILITIES = [
-  { title: "Custom Liquid Themes", desc: "Bespoke storefront development adhering to Shopify Liquid standards and best practices." },
-  { title: "Online Store 2.0 & Blocks", desc: "Configurable JSON templates, dynamic sections, and merchant-friendly customization controls." },
-  { title: "Metafields & Dynamic Data", desc: "Extending product schemas with structured metaobjects, custom attributes, and tags." },
-  { title: "Cart & Checkout UX", desc: "AJAX slide-out carts, quick add-to-cart workflows, and friction-free purchase flows." },
-];
-
-// Helper to render recognizable brand icons
-function getSkillIcon(name: string, category: SkillCategory) {
-  const lower = name.toLowerCase();
-  if (lower.includes("react hook") || lower.includes("redux")) return <ReduxIcon className="w-4 h-4 text-purple-400 shrink-0" />;
-  if (lower.includes("react")) return <ReactIcon className="w-4 h-4 text-cyan-400 shrink-0" />;
-  if (lower.includes("next")) return <NextJsIcon className="w-4 h-4 text-white shrink-0" />;
-  if (lower.includes("express")) return <ExpressIcon className="w-4 h-4 text-slate-300 shrink-0" />;
-  if (lower.includes("node")) return <NodeIcon className="w-4 h-4 text-emerald-400 shrink-0" />;
-  if (lower.includes("mongo")) return <MongoDbIcon className="w-4 h-4 text-green-400 shrink-0" />;
-  if (lower.includes("shopify") || lower.includes("liquid") || lower.includes("store")) return <ShopifyIcon className="w-4 h-4 text-emerald-400 shrink-0" />;
-  if (lower.includes("typescript")) return <TypeScriptIcon className="w-4 h-4 text-blue-400 shrink-0" />;
-  if (lower.includes("javascript")) return <JavaScriptIcon className="w-4 h-4 text-yellow-400 shrink-0" />;
-  if (lower.includes("tailwind")) return <TailwindIcon className="w-4 h-4 text-cyan-400 shrink-0" />;
-  if (lower.includes("git")) return <GitIcon className="w-4 h-4 text-orange-400 shrink-0" />;
-  if (lower.includes("firebase")) return <FirebaseIcon className="w-4 h-4 text-amber-400 shrink-0" />;
-  if (lower.includes("figma")) return <FigmaIcon className="w-4 h-4 text-pink-400 shrink-0" />;
-  if (lower.includes("ai") || lower.includes("agent")) return <Bot className="w-4 h-4 text-cyan-400 shrink-0" />;
-
-  const Fallback = CATEGORY_CONFIG[category]?.icon || Code2;
-  return <Fallback className={`w-4 h-4 ${CATEGORY_CONFIG[category]?.accentText || "text-cyan-400"} shrink-0`} />;
+interface OrbitRingConfig {
+  id: string;
+  sizeClass: string;
+  direction: "cw" | "ccw";
+  durationSeconds: number;
+  borderClass: string;
+  tracerColorClass: string;
+  angleOffsetDeg: number;
+  items: CuratedSkillItem[];
 }
 
 export default function SkillsSection({ skills }: SkillsSectionProps) {
-  const [activeTab, setActiveTab] = useState<"All" | SkillCategory>("All");
+  const [isMobileOrbit, setIsMobileOrbit] = useState(false);
+  const [activeSkillLabel, setActiveSkillLabel] = useState<string | null>(null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
-  // Group enabled skills by category
-  const groupedSkills = ORDERED_CATEGORIES.reduce(
-    (acc, cat) => {
-      acc[cat] = skills
-        .filter((s) => s.category === cat && s.isEnabled)
-        .sort((a, b) => a.displayOrder - b.displayOrder);
-      return acc;
-    },
-    {} as Record<SkillCategory, ISkill[]>
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobileOrbit(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Respect DB toggle state when an exact matching skill is explicitly disabled
+  const dbStatusByName = new Map(
+    skills.map((s) => [s.name.trim().toLowerCase(), s.isEnabled])
   );
 
-  const displayedCategories = (
-    activeTab === "All"
-      ? ORDERED_CATEGORIES
-      : ORDERED_CATEGORIES.filter((c) => c === activeTab)
-  ).filter((cat) => (groupedSkills[cat]?.length || 0) > 0);
+  const visibleSkills = CURATED_SKILLS.filter((item) => {
+    const matchedEntries = item.matchNames
+      .map((name) => dbStatusByName.get(name))
+      .filter((status): status is boolean => status !== undefined);
+    if (matchedEntries.length === 0) return true;
+    return matchedEntries.some(Boolean);
+  });
+
+  const activeSkill = activeSkillLabel
+    ? visibleSkills.find((s) => s.label === activeSkillLabel) || null
+    : null;
+  const ActiveSkillIcon = activeSkill?.icon;
+
+  // Desktop/Tablet: 3 concentric rings (4 / 7 / 9); Mobile (<640px): 2 compact concentric rings (8 / 12)
+  const rings: OrbitRingConfig[] = isMobileOrbit
+    ? [
+        {
+          id: "mobile-inner",
+          sizeClass: "w-[180px] h-[180px]",
+          direction: "cw",
+          durationSeconds: 30,
+          borderClass: "border-cyan-400/25",
+          tracerColorClass: "bg-cyan-400 shadow-[0_0_10px_#22d3ee]",
+          angleOffsetDeg: -90,
+          items: visibleSkills.slice(0, 8),
+        },
+        {
+          id: "mobile-outer",
+          sizeClass: "w-[296px] h-[296px]",
+          direction: "ccw",
+          durationSeconds: 44,
+          borderClass: "border-blue-400/22",
+          tracerColorClass: "bg-blue-400 shadow-[0_0_10px_#60a5fa]",
+          angleOffsetDeg: -75,
+          items: visibleSkills.slice(8),
+        },
+      ]
+    : [
+        {
+          id: "orbit-inner",
+          sizeClass: "w-[244px] h-[244px] xl:w-[272px] xl:h-[272px]",
+          direction: "cw",
+          durationSeconds: 26,
+          borderClass: "border-cyan-400/28",
+          tracerColorClass: "bg-cyan-400 shadow-[0_0_12px_#22d3ee]",
+          angleOffsetDeg: -45,
+          items: visibleSkills.slice(0, 4),
+        },
+        {
+          id: "orbit-middle",
+          sizeClass: "w-[392px] h-[392px] xl:w-[444px] xl:h-[444px]",
+          direction: "ccw",
+          durationSeconds: 38,
+          borderClass: "border-blue-400/22",
+          tracerColorClass: "bg-blue-400 shadow-[0_0_12px_#60a5fa]",
+          angleOffsetDeg: -90,
+          items: visibleSkills.slice(4, 11),
+        },
+        {
+          id: "orbit-outer",
+          sizeClass: "w-[540px] h-[540px] xl:w-[608px] xl:h-[608px]",
+          direction: "cw",
+          durationSeconds: 50,
+          borderClass: "border-cyan-500/20",
+          tracerColorClass: "bg-sky-300 shadow-[0_0_12px_#7dd3fc]",
+          angleOffsetDeg: -70,
+          items: visibleSkills.slice(11),
+        },
+      ];
 
   return (
-    <section id="skills" className="relative py-28 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 bg-dot-pattern overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-10 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-10 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+    <section
+      id="skills"
+      className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 bg-dot-pattern overflow-hidden"
+    >
+      {/* Background atmospheric glow */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                scale: [1, 1.08, 1],
+                opacity: [0.45, 0.78, 0.45],
+              }
+        }
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : { duration: 10, repeat: Infinity, ease: "easeInOut" }
+        }
+        className="absolute top-1/2 left-1/2 lg:left-[62%] -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[680px] sm:h-[680px] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.14)_0%,rgba(59,130,246,0.07)_42%,transparent_72%)] blur-2xl pointer-events-none"
+      />
 
-      <div className="max-w-7xl w-full mx-auto space-y-16 relative z-10">
+      {/* Floating ambient micro-particles */}
+      {!prefersReducedMotion && (
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+          {AMBIENT_PARTICLES.map((p, idx) => (
+            <motion.span
+              key={idx}
+              style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
+              animate={{
+                y: [0, -16, 0],
+                opacity: [0.2, 0.72, 0.2],
+                scale: [1, 1.3, 1],
+              }}
+              transition={{
+                duration: p.duration,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className={`absolute rounded-full ${p.color} blur-[0.5px]`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Full max-w-7xl container matching Hero, About, and Projects */}
+      <div className="max-w-7xl w-full mx-auto space-y-10 sm:space-y-12 relative z-10">
         {/* Section Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center space-y-3"
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.45 }}
+          className="text-center space-y-2.5"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide uppercase">
             <Cpu className="w-3.5 h-3.5" />
-            <span>Technical Capabilities</span>
+            <span>Technology Ecosystem</span>
           </div>
           <h2 className="fluid-h2 font-extrabold text-white tracking-tight">
-            Core Capabilities &amp; <span className="text-gradient-cyan">Technology Stack</span>
+            Core Stack &amp; <span className="text-gradient-cyan">Orbital Ecosystem</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            A balanced engineering foundation spanning full-stack MERN web architectures and high-converting Shopify storefront solutions.
+          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            An interactive, unified technology universe powering custom Shopify storefronts and scalable full-stack MERN applications.
           </p>
         </motion.div>
 
-        {/* 8 Core Pillars Showcase Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-          {CORE_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <motion.div
-                key={pillar.name}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.2 }}
-                className={`p-3.5 rounded-2xl bg-[#090e1c] border border-slate-800 ${pillar.glow} transition-all text-center space-y-2 shadow-lg group`}
-              >
-                <div className="w-11 h-11 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center mx-auto group-hover:scale-110 group-hover:border-slate-700 transition-transform shadow-inner">
-                  <Icon className={`w-5 h-5 ${pillar.color}`} />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight">
-                    {pillar.name}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5 font-medium">{pillar.role}</p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Balanced Dual Architecture Showcase: MERN vs Shopify */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          {/* Card 1: MERN Stack & Full-Stack Systems */}
+        {/* Full-Width 12-Column Balanced Composition */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Ecosystem Telemetry & Live Node Spotlight */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6 }}
-            className="rounded-2xl sm:rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-[#0c1426] via-[#091020] to-[#070d1a] border border-cyan-500/35 shadow-xl space-y-5"
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5 order-2 lg:order-1"
           >
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                  <Code2 className="w-6 h-6" />
+            <div className="relative rounded-2xl bg-[#091122]/85 border border-cyan-500/25 p-6 sm:p-7 shadow-[0_0_50px_rgba(6,182,212,0.09)] overflow-hidden space-y-6">
+              {/* Soft corner glow accent */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"
+              />
+
+              {/* Live Ecosystem Status Bar */}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      activeSkill
+                        ? "bg-amber-400 shadow-[0_0_10px_#fbbf24]"
+                        : "bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse"
+                    }`}
+                  />
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+                    {activeSkill ? "Orbit Paused • Inspecting" : "Live Orbital Ecosystem"}
+                  </span>
                 </div>
-                <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    MERN &amp; Full-Stack Systems
-                  </h3>
-                  <p className="text-xs text-cyan-300 font-medium">
-                    React &bull; Next.js &bull; Node &bull; Express &bull; MongoDB
-                  </p>
-                </div>
+                <Orbit className="w-4 h-4 text-cyan-400/70" />
               </div>
-              <span className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-semibold">
-                Architecture
-              </span>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {MERN_CAPABILITIES.map((cap) => (
-                <div
-                  key={cap.title}
-                  className="p-3.5 rounded-xl bg-[#080d19]/80 border border-slate-800/80 hover:border-cyan-500/35 transition-colors space-y-1"
-                >
-                  <p className="text-xs sm:text-sm font-bold text-cyan-300 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                    <span>{cap.title}</span>
-                  </p>
-                  <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                    {cap.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Card 2: Advanced Shopify Storefronts */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6 }}
-            className="rounded-2xl sm:rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-[#0c1424] via-[#091122] to-[#070d1a] border border-emerald-500/35 shadow-xl space-y-5"
-          >
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <ShopifyIcon className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    Shopify Storefront Engineering
-                  </h3>
-                  <p className="text-xs text-emerald-300 font-medium">
-                    Shopify Liquid &bull; Online Store 2.0 &bull; AJAX Cart
-                  </p>
-                </div>
-              </div>
-              <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
-                Storefronts
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {SHOPIFY_CAPABILITIES.map((cap) => (
-                <div
-                  key={cap.title}
-                  className="p-3.5 rounded-xl bg-[#080d19]/80 border border-slate-800/80 hover:border-emerald-500/35 transition-colors space-y-1"
-                >
-                  <p className="text-xs sm:text-sm font-bold text-emerald-300 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span>{cap.title}</span>
-                  </p>
-                  <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                    {cap.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Categorized Technology Matrix */}
-        <div className="space-y-8 pt-2">
-          {/* Category Filter Bar */}
-          <div className="flex items-center justify-center gap-2 flex-wrap">
-            <button
-              onClick={() => setActiveTab("All")}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
-                activeTab === "All"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-semibold"
-                  : "bg-[#0a101f] text-slate-300 hover:text-white border border-slate-800 hover:border-cyan-500/40"
-              }`}
-            >
-              All Categories
-            </button>
-            {ORDERED_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveTab(cat)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
-                  activeTab === cat
-                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-semibold"
-                    : "bg-[#0a101f] text-slate-300 hover:text-white border border-slate-800 hover:border-cyan-500/40"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* Harmonized 2-Column Matrix (or Single Focused Panel when Filtered) */}
-          {displayedCategories.length === 0 ? (
-            <div className="p-12 text-center border border-dashed border-slate-800 rounded-3xl max-w-md mx-auto">
-              <Cpu className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="text-sm font-medium text-slate-300">No skills available in this category</p>
-            </div>
-          ) : (
-            <div
-              className={
-                activeTab === "All"
-                  ? "grid grid-cols-1 lg:grid-cols-2 gap-6"
-                  : "max-w-5xl mx-auto"
-              }
-            >
-              <AnimatePresence mode="popLayout">
-                {displayedCategories.map((category) => {
-                  const categorySkills = groupedSkills[category] || [];
-                  const config = CATEGORY_CONFIG[category];
-                  const Icon = config.icon;
-                  const isFilteredSingle = activeTab !== "All";
-
-                  return (
-                    <motion.div
-                      key={category}
-                      layout
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.97 }}
-                      transition={{ duration: 0.3 }}
-                      className="glow-card rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-800/90 hover:border-cyan-500/35 transition-all duration-300 space-y-5"
-                    >
-                      {/* Clean Header */}
-                      <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${config.accentIconBg}`}>
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
-                              {category}
-                            </h3>
-                            <p className="text-xs text-slate-400 font-medium truncate">
-                              {config.subtitle}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-slate-300 text-[11px] font-mono font-medium shrink-0">
-                          {config.tag}
+              {/* Active / Default Spotlight */}
+              <div className="min-h-[132px] flex flex-col justify-center">
+                {activeSkill && ActiveSkillIcon ? (
+                  <motion.div
+                    key={activeSkill.label}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="space-y-3"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="relative flex items-center justify-center w-12 h-12 rounded-xl bg-[#0e1930] border border-cyan-400/40 shadow-[0_0_24px_rgba(34,211,238,0.28)] shrink-0">
+                        <ActiveSkillIcon className={`w-6 h-6 ${activeSkill.colorClass}`} />
+                      </div>
+                      <div>
+                        <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                          {activeSkill.label}
+                        </h3>
+                        <span className="text-xs font-mono text-cyan-300/80">
+                          Core Production Stack
                         </span>
                       </div>
+                    </div>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {activeSkill.summary}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="default-overview"
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="space-y-3"
+                  >
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                      Shopify &amp; <span className="text-gradient-cyan">MERN Stack</span>
+                    </h3>
+                    <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                      Every orbiting technology works together across custom Shopify Online Store 2.0 storefronts, Next.js interfaces, Express APIs, MongoDB persistence, and AI-assisted workflows.
+                    </p>
+                  </motion.div>
+                )}
+              </div>
 
-                      {/* Uniform Dark-Slate Skill Grid Matching Site Palette */}
-                      <div
-                        className={
-                          isFilteredSingle
-                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
-                            : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                        }
-                      >
-                        {categorySkills.map((skill) => (
-                          <div
-                            key={skill._id || skill.name}
-                            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#070b15]/95 border border-slate-800/90 hover:border-cyan-500/40 hover:bg-[#0b1324] transition-all duration-200 group/item min-h-[44px]"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800/90 group-hover/item:border-cyan-500/30 flex items-center justify-center shrink-0 transition-colors">
-                                {getSkillIcon(skill.name, category)}
-                              </span>
-                              <span className="text-xs sm:text-[13px] font-medium text-slate-200 group-hover/item:text-white transition-colors leading-snug truncate">
-                                {skill.name}
-                              </span>
-                            </div>
+              {/* Concise Ecosystem Summary Specs (no divided categories) */}
+              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80 text-center">
+                <div className="rounded-xl bg-[#0d162a]/80 border border-slate-800/80 py-2.5 px-2">
+                  <div className="text-base sm:text-lg font-extrabold text-white">
+                    {visibleSkills.length}
+                  </div>
+                  <div className="text-[11px] text-slate-400">Core Skills</div>
+                </div>
+                <div className="rounded-xl bg-[#0d162a]/80 border border-slate-800/80 py-2.5 px-2">
+                  <div className="text-base sm:text-lg font-extrabold text-cyan-300">
+                    360°
+                  </div>
+                  <div className="text-[11px] text-slate-400">Live Orbit</div>
+                </div>
+                <div className="rounded-xl bg-[#0d162a]/80 border border-slate-800/80 py-2.5 px-2">
+                  <div className="text-base sm:text-lg font-extrabold text-emerald-400">
+                    1+ Yr
+                  </div>
+                  <div className="text-[11px] text-slate-400">Experience</div>
+                </div>
+              </div>
 
-                            {isFilteredSingle && skill.proficiencyLevel && (
-                              <span className="text-[10px] font-mono text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md shrink-0">
-                                {skill.proficiencyLevel}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+              <p className="text-xs text-slate-400 text-center">
+                Hover or tap any orbiting technology icon to pause its ring and inspect details.
+              </p>
             </div>
-          )}
+          </motion.div>
+
+          {/* Right Column: Unified 360° Concentric Orbit Stage */}
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 order-1 lg:order-2 flex justify-center"
+          >
+            <div className="relative flex items-center justify-center w-[336px] h-[350px] sm:w-[580px] sm:h-[580px] xl:w-[650px] xl:h-[650px]">
+              {/* Subtle sci-fi constellation crosshair axes */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-cyan-500/15 to-transparent pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-4 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-cyan-500/15 to-transparent pointer-events-none"
+              />
+
+              {/* Central Focal Planet Core */}
+              <div className="relative z-20 flex flex-col items-center justify-center text-center w-[98px] h-[98px] sm:w-[138px] sm:h-[138px] xl:w-[154px] xl:h-[154px] rounded-full bg-gradient-to-br from-[#0e1b33] via-[#081020] to-[#050914] border border-cyan-400/45 shadow-[0_0_55px_rgba(6,182,212,0.34),inset_0_0_24px_rgba(34,211,238,0.16)] px-2.5">
+                {!prefersReducedMotion && (
+                  <span
+                    aria-hidden="true"
+                    style={{ "--orbit-duration": "18s" } as CSSProperties}
+                    className="absolute -inset-2 rounded-full border border-dashed border-cyan-400/25 orbit-ring-cw pointer-events-none"
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.22)_0%,transparent_70%)] blur-md pointer-events-none"
+                />
+                <span className="relative text-[11px] sm:text-sm xl:text-[15px] font-extrabold text-white leading-tight tracking-tight">
+                  Shopify &amp;{" "}
+                  <span className="text-gradient-cyan block sm:inline">MERN Stack</span>
+                </span>
+                <span className="relative mt-1 text-[9px] sm:text-[11px] font-medium text-cyan-200/85 tracking-wide">
+                  Full-Stack Developer
+                </span>
+              </div>
+
+              {/* Concentric Orbital Rings */}
+              {rings.map((ring) => {
+                if (ring.items.length === 0) return null;
+                const ringSpinClass = prefersReducedMotion
+                  ? ""
+                  : ring.direction === "cw"
+                    ? "orbit-ring-cw"
+                    : "orbit-ring-ccw";
+
+                const ringStyle = {
+                  "--orbit-duration": `${ring.durationSeconds}s`,
+                } as CSSProperties;
+
+                return (
+                  <div
+                    key={ring.id}
+                    style={ringStyle}
+                    className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed sm:border-solid ${ring.borderClass} ${ring.sizeClass} ${ringSpinClass} pointer-events-none`}
+                  >
+                    {/* Glowing orbital tracer satellites on ring circumference */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${ring.tracerColorClass} pointer-events-none`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 rounded-full opacity-70 ${ring.tracerColorClass} pointer-events-none`}
+                    />
+
+                    {ring.items.map((item, idx) => {
+                      const Icon = item.icon;
+                      const angleDeg = ring.angleOffsetDeg + (360 * idx) / ring.items.length;
+                      const rad = (angleDeg * Math.PI) / 180;
+                      const xPct = (50 + 50 * Math.cos(rad)).toFixed(3);
+                      const yPct = (50 + 50 * Math.sin(rad)).toFixed(3);
+                      const isHovered = activeSkillLabel === item.label;
+
+                      return (
+                        <div
+                          key={item.label}
+                          style={{ left: `${xPct}%`, top: `${yPct}%` }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 hover:z-40 pointer-events-none"
+                        >
+                          {/* Counter-rotating wrapper keeps icon and label upright at 0deg */}
+                          <div className={prefersReducedMotion ? "" : "orbit-upright"}>
+                            <button
+                              type="button"
+                              data-skill-node={item.label}
+                              onMouseEnter={() => setActiveSkillLabel(item.label)}
+                              onMouseLeave={() =>
+                                setActiveSkillLabel((curr) => (curr === item.label ? null : curr))
+                              }
+                              onFocus={() => setActiveSkillLabel(item.label)}
+                              onBlur={() =>
+                                setActiveSkillLabel((curr) => (curr === item.label ? null : curr))
+                              }
+                              onClick={() =>
+                                setActiveSkillLabel((curr) => (curr === item.label ? null : item.label))
+                              }
+                              aria-label={`${item.label}: ${item.summary}`}
+                              className="group relative flex flex-col items-center justify-center text-center pointer-events-auto cursor-pointer select-none focus:outline-none"
+                            >
+                              <div
+                                className={`relative flex items-center justify-center w-8 h-8 sm:w-11 sm:h-11 xl:w-12 xl:h-12 rounded-full bg-[#0a1428]/95 backdrop-blur-sm border transition-all duration-300 ${
+                                  isHovered
+                                    ? "border-cyan-300/85 shadow-[0_0_28px_rgba(34,211,238,0.7)] scale-125 -translate-y-1"
+                                    : "border-cyan-400/25 group-hover:border-cyan-300/85 shadow-[0_0_18px_rgba(6,182,212,0.18)] group-hover:shadow-[0_0_28px_rgba(34,211,238,0.7)] group-hover:scale-125 group-hover:-translate-y-1"
+                                }`}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className={`absolute -inset-1.5 rounded-full blur-md transition-opacity duration-300 pointer-events-none ${
+                                    isHovered
+                                      ? "opacity-100"
+                                      : "opacity-45 group-hover:opacity-100"
+                                  }`}
+                                  style={{
+                                    background: `radial-gradient(circle, ${item.glowRgba} 0%, transparent 72%)`,
+                                  }}
+                                />
+                                <Icon
+                                  className={`relative z-10 w-4 h-4 sm:w-5.5 sm:h-5.5 xl:w-6 xl:h-6 ${item.colorClass} transition-transform duration-300`}
+                                />
+                              </div>
+
+                              <span
+                                data-skill-label={item.label}
+                                className={`mt-1 sm:mt-1.5 text-[9px] sm:text-[11px] font-medium transition-colors duration-200 leading-tight max-w-[68px] sm:max-w-[96px] drop-shadow-[0_1px_5px_rgba(6,9,19,0.98)] ${
+                                  isHovered
+                                    ? "text-cyan-200"
+                                    : "text-slate-200 group-hover:text-cyan-200"
+                                }`}
+                              >
+                                {item.label}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -179,6 +179,48 @@
   animation: pulse-subtle 3s ease-in-out infinite;
 }
 
+/* 360° Orbital Showcase rotations & lockstep upright counter-rotations */
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbit-ring-cw {
+  animation: orbit-cw var(--orbit-duration, 40s) linear infinite;
+}
+
+.orbit-ring-ccw {
+  animation: orbit-ccw var(--orbit-duration, 40s) linear infinite;
+}
+
+.orbit-ring-cw .orbit-upright {
+  animation: orbit-ccw var(--orbit-duration, 40s) linear infinite;
+}
+
+.orbit-ring-ccw .orbit-upright {
+  animation: orbit-cw var(--orbit-duration, 40s) linear infinite;
+}
+
+.orbit-ring-cw:has([data-skill-node]:hover),
+.orbit-ring-ccw:has([data-skill-node]:hover),
+.orbit-ring-cw:has([data-skill-node]:hover) .orbit-upright,
+.orbit-ring-ccw:has([data-skill-node]:hover) .orbit-upright {
+  animation-play-state: paused;
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

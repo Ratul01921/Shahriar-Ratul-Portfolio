@@ -75,7 +75,7 @@ function resolveProjectImage(slug: string, dbCoverImage?: string): string {
       return `/images/projects/${safeSlug}.png`;
     }
   }
-  return dbCoverImage && !/zhexudai/i.test(dbCoverImage) ? dbCoverImage : "";
+  return dbCoverImage || "";
 }
 
 function normalizeSettings(raw: Partial<IWebsiteSettings> | null): IWebsiteSettings {
@@ -98,8 +98,9 @@ function normalizeSettings(raw: Partial<IWebsiteSettings> | null): IWebsiteSetti
 function normalizeProjects(projects: IProject[]): IProject[] {
   return projects
     .filter((p) => {
+      if (p.slug === "zhexudai-shopify-store") return false;
       const text = `${p.title} ${p.slug} ${p.description} ${p.shortDescription || ""}`;
-      return !/zhexudai|700\+|35,000\+|csv pipeline|product migration/i.test(text);
+      return !/700\+|35,000\+|csv pipeline|product migration/i.test(text);
     })
     .map((p) => {
       const slugKey = (p.slug || "").toLowerCase().trim();
@@ -256,7 +257,7 @@ async function fetchPortfolioFromDatabase() {
 
 const getCachedPortfolioFromNext = unstable_cache(
   fetchPortfolioFromDatabase,
-  ["portfolio-public-data-v4"],
+  ["portfolio-public-data-v5"],
   {
     tags: [PORTFOLIO_CACHE_TAG],
     revalidate: 300,

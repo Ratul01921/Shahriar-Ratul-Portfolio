@@ -14,22 +14,13 @@ import {
   Maximize2,
 } from "lucide-react";
 import { GithubIcon, ShopifyIcon, NextJsIcon } from "@/components/shared/Icons";
-import { IProject, ProjectCategory } from "@/types";
+import { IProject } from "@/types";
 
 interface ProjectsSectionProps {
   projects: IProject[];
 }
 
-const CATEGORIES: Array<"All" | ProjectCategory> = [
-  "All",
-  "Shopify Development",
-  "MERN Stack",
-  "Next.js Applications",
-  "AI-Powered Applications",
-];
-
 export default function ProjectsSection({ projects }: ProjectsSectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>("All");
   const [modalProject, setModalProject] = useState<IProject | null>(null);
 
   // Close modal on Escape key
@@ -41,10 +32,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const filteredProjects = projects.filter((p) => {
-    if (selectedCategory === "All") return p.isPublished;
-    return p.isPublished && p.category === selectedCategory;
-  });
+  const filteredProjects = projects.filter((p) => p.isPublished);
 
   return (
     <section id="projects" className="relative py-28 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 overflow-hidden">
@@ -52,7 +40,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
       <div className="absolute top-1/4 left-5 w-96 h-96 bg-cyan-600/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 right-5 w-96 h-96 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl w-full mx-auto space-y-16 relative z-10">
+      <div className="max-w-7xl w-full mx-auto space-y-12 relative z-10">
         {/* Section Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -73,30 +61,13 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
           </p>
         </motion.div>
 
-        {/* Filter Navigation Tabs */}
-        <div className="flex items-center justify-center gap-2 flex-wrap">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
-                selectedCategory === cat
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-semibold"
-                  : "bg-[#0c1222] text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
         {/* Projects Grid: 3-column layout on desktop */}
         {filteredProjects.length === 0 ? (
           <div className="p-16 text-center border border-dashed border-slate-800 rounded-3xl max-w-md mx-auto">
             <FolderGit2 className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-            <p className="text-base font-medium text-slate-200">No projects in this category yet</p>
+            <p className="text-base font-medium text-slate-200">No published projects yet</p>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Check back soon or explore other categories.
+              Check back soon for new case studies and builds.
             </p>
           </div>
         ) : (
