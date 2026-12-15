@@ -96,24 +96,18 @@ function normalizeSettings(raw: Partial<IWebsiteSettings> | null): IWebsiteSetti
 }
 
 function normalizeProjects(projects: IProject[]): IProject[] {
-  return projects
-    .filter((p) => {
-      if (p.slug === "zhexudai-shopify-store") return false;
-      const text = `${p.title} ${p.slug} ${p.description} ${p.shortDescription || ""}`;
-      return !/700\+|35,000\+|csv pipeline|product migration/i.test(text);
-    })
-    .map((p) => {
-      const slugKey = (p.slug || "").toLowerCase().trim();
-      const canonical = CANONICAL_PROJECTS_BY_SLUG[slugKey];
-      return {
-        ...p,
-        liveDemoUrl: p.liveDemoUrl?.trim() || canonical?.liveDemoUrl || "",
-        githubUrl: isRootGithubProfile(p.githubUrl) ? "" : p.githubUrl?.trim() || "",
-        clientRepoUrl: p.clientRepoUrl?.trim() || canonical?.clientRepoUrl || "",
-        serverRepoUrl: p.serverRepoUrl?.trim() || canonical?.serverRepoUrl || "",
-        coverImage: resolveProjectImage(slugKey, p.coverImage),
-      };
-    });
+  return projects.map((p) => {
+    const slugKey = (p.slug || "").toLowerCase().trim();
+    const canonical = CANONICAL_PROJECTS_BY_SLUG[slugKey];
+    return {
+      ...p,
+      liveDemoUrl: p.liveDemoUrl?.trim() || canonical?.liveDemoUrl || "",
+      githubUrl: isRootGithubProfile(p.githubUrl) ? "" : p.githubUrl?.trim() || "",
+      clientRepoUrl: p.clientRepoUrl?.trim() || canonical?.clientRepoUrl || "",
+      serverRepoUrl: p.serverRepoUrl?.trim() || canonical?.serverRepoUrl || "",
+      coverImage: resolveProjectImage(slugKey, p.coverImage),
+    };
+  });
 }
 
 function normalizeExperiences(experiences: IExperience[]): IExperience[] {
@@ -257,7 +251,7 @@ async function fetchPortfolioFromDatabase() {
 
 const getCachedPortfolioFromNext = unstable_cache(
   fetchPortfolioFromDatabase,
-  ["portfolio-public-data-v5"],
+  ["portfolio-public-data-v6"],
   {
     tags: [PORTFOLIO_CACHE_TAG],
     revalidate: 300,
