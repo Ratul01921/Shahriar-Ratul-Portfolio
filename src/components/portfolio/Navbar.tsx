@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Home,
@@ -35,6 +36,8 @@ const navLinks = [
 ] as const;
 
 export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const cvHref = resumeUrl?.trim() || "/MD_Shahriar_Ratul_CV.pdf";
   const visibleLinks = navLinks.filter((link) => {
     if (!link.visibilityKey || !sectionVisibility) return true;
@@ -44,9 +47,12 @@ export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const effectiveActive = pathname === "/projects" ? "projects" : activeSection;
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 25);
+      if (pathname !== "/") return;
 
       const sections = navLinks
         .filter((link) => !link.visibilityKey || !sectionVisibility || sectionVisibility[link.visibilityKey] !== false)
@@ -67,10 +73,14 @@ export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [sectionVisibility]);
+  }, [sectionVisibility, pathname]);
 
   const scrollTo = (href: string) => {
     setMobileMenuOpen(false);
+    if (pathname !== "/") {
+      router.push(`/${href}`);
+      return;
+    }
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
@@ -93,12 +103,12 @@ export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
         <div className="hidden lg:flex items-center gap-1.5">
           {visibleLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = activeSection === link.href.substring(1);
+            const isActive = effectiveActive === link.href.substring(1);
 
             return (
               <a
                 key={link.name}
-                href={link.href}
+                href={pathname === "/" ? link.href : `/${link.href}`}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollTo(link.href);
@@ -121,11 +131,11 @@ export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
         <div className="flex lg:hidden items-center gap-1">
           {visibleLinks.slice(0, 5).map((link) => {
             const Icon = link.icon;
-            const isActive = activeSection === link.href.substring(1);
+            const isActive = effectiveActive === link.href.substring(1);
             return (
               <a
                 key={link.name}
-                href={link.href}
+                href={pathname === "/" ? link.href : `/${link.href}`}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollTo(link.href);
@@ -192,12 +202,12 @@ export default function Navbar({ resumeUrl, sectionVisibility }: NavbarProps) {
               <div className="grid grid-cols-2 gap-2">
                 {visibleLinks.map((link) => {
                   const Icon = link.icon;
-                  const isActive = activeSection === link.href.substring(1);
+                  const isActive = effectiveActive === link.href.substring(1);
 
                   return (
                     <a
                       key={link.name}
-                      href={link.href}
+                      href={pathname === "/" ? link.href : `/${link.href}`}
                       onClick={(e) => {
                         e.preventDefault();
                         scrollTo(link.href);

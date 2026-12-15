@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -8,6 +9,7 @@ import {
   ExternalLink,
   Star,
   ArrowRight,
+  ArrowLeft,
   Code2,
   X,
   Globe,
@@ -16,11 +18,17 @@ import {
 import { GithubIcon, ShopifyIcon, NextJsIcon } from "@/components/shared/Icons";
 import { IProject } from "@/types";
 
+const INITIAL_VISIBLE_COUNT = 6;
+
 interface ProjectsSectionProps {
   projects: IProject[];
+  showAllProjects?: boolean;
 }
 
-export default function ProjectsSection({ projects }: ProjectsSectionProps) {
+export default function ProjectsSection({
+  projects,
+  showAllProjects = false,
+}: ProjectsSectionProps) {
   const [modalProject, setModalProject] = useState<IProject | null>(null);
 
   // Close modal on Escape key
@@ -33,9 +41,18 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
   }, []);
 
   const filteredProjects = projects.filter((p) => p.isPublished);
+  const hasMoreProjects = !showAllProjects && filteredProjects.length > INITIAL_VISIBLE_COUNT;
+  const visibleProjects = showAllProjects
+    ? filteredProjects
+    : filteredProjects.slice(0, INITIAL_VISIBLE_COUNT);
 
   return (
-    <section id="projects" className="relative py-28 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 overflow-hidden">
+    <section
+      id="projects"
+      className={`relative px-4 sm:px-6 lg:px-8 overflow-hidden ${
+        showAllProjects ? "pt-28 sm:pt-32 pb-24" : "py-28 border-t border-slate-800/80"
+      }`}
+    >
       {/* Background ambient lighting */}
       <div className="absolute top-1/4 left-5 w-96 h-96 bg-cyan-600/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 right-5 w-96 h-96 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
@@ -49,13 +66,30 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
           transition={{ duration: 0.6 }}
           className="text-center space-y-3"
         >
+          {showAllProjects && (
+            <div className="pb-2">
+              <Link
+                href="/#projects"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0c1222] hover:bg-slate-800/80 border border-slate-700/80 hover:border-cyan-500/40 text-xs sm:text-sm font-medium text-slate-300 hover:text-cyan-300 transition"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Home</span>
+              </Link>
+            </div>
+          )}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide uppercase">
             <FolderGit2 className="w-3.5 h-3.5" />
-            <span>Case Studies &amp; Portfolio</span>
+            <span>{showAllProjects ? `All Published Work (${filteredProjects.length})` : "Case Studies & Portfolio"}</span>
           </div>
-          <h2 className="fluid-h2 font-extrabold text-white tracking-tight">
-            Selected <span className="text-gradient-cyan">Projects &amp; Storefronts</span>
-          </h2>
+          {showAllProjects ? (
+            <h1 className="fluid-h1 font-extrabold text-white tracking-tight">
+              All <span className="text-gradient-cyan">Projects &amp; Storefronts</span>
+            </h1>
+          ) : (
+            <h2 className="fluid-h2 font-extrabold text-white tracking-tight">
+              Selected <span className="text-gradient-cyan">Projects &amp; Storefronts</span>
+            </h2>
+          )}
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Real-world Shopify storefronts, full-stack MERN platforms, and Next.js applications engineered for high conversion, clean architecture, and fluid user experience. Hover over cards to scroll full page previews.
           </p>
@@ -71,16 +105,17 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {filteredProjects.map((project, idx) => (
-              <motion.div
-                key={project._id || idx}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="glow-card rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-800/80 group flex flex-col justify-between hover:border-cyan-500/40 transition-all duration-300 shadow-xl"
-              >
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+              {visibleProjects.map((project, idx) => (
+                <motion.div
+                  key={project._id || idx}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.45, delay: Math.min((idx % INITIAL_VISIBLE_COUNT) * 0.06, 0.3) }}
+                  className="glow-card rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-800/80 group flex flex-col justify-between hover:border-cyan-500/40 transition-all duration-300 shadow-xl"
+                >
                 <div>
                   {/* Browser Window Header Mockup */}
                   <div className="bg-[#090e1b] px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
@@ -237,8 +272,21 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                   </div>
                 </div>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            {hasMoreProjects && (
+              <div className="flex justify-center pt-2">
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 transition-all duration-200 group/see-all"
+                >
+                  <span>See All Projects ({filteredProjects.length})</span>
+                  <ArrowRight className="w-4 h-4 group-hover/see-all:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </div>
 

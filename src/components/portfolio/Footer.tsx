@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/shared/Icons";
 import { IWebsiteSettings } from "@/types";
@@ -9,6 +10,7 @@ interface FooterProps {
 }
 
 export default function Footer({ settings }: FooterProps) {
+  const pathname = usePathname();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -49,7 +51,7 @@ export default function Footer({ settings }: FooterProps) {
             {navLinks.map((link) => (
               <a
                 key={link.name}
-                href={link.href}
+                href={pathname === "/" ? link.href : `/${link.href}`}
                 className="hover:text-cyan-400 transition-colors"
               >
                 {link.name}
